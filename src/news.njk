@@ -5,6 +5,8 @@ titleZh: 学校通知
 permalink: /news/
 lede: "School closures, events and registration updates. Most notices are posted in both Chinese and English."
 ---
+{%- set signupSource = "news" %}
+{% include "signup.njk" %}
 <ul class="newslist" style="max-width: 46rem">
   {%- for post in collections.news %}
   <li>

@@ -1,0 +1,324 @@
+/**
+ * Westwood Chinese School: registration and newsletter back end.
+ *
+ * Runs as a Google Apps Script web app attached to a Google Sheet that the
+ * school owns. The website posts registrations and newsletter sign-ups here;
+ * this script checks them, recalculates every fee itself (it never trusts the
+ * browser's numbers), saves them to the sheet and emails a confirmation.
+ *
+ * Setup instructions: apps-script/README.md
+ */
+
+// ---------- Settings (change in Project Settings → Script properties) ----------
+
+function setting_(key, fallback) {
+  var v = PropertiesService.getScriptProperties().getProperty(key);
+  return v === null || v === "" ? fallback : v;
+}
+
+// Where the live website is. Used to load the current classes and fees.
+function siteUrl_() {
+  return setting_("SITE_URL", "https://jpliboston.github.io/WestwoodChineseSchool").replace(/\/$/, "");
+}
+// Receives a copy of every registration and is the reply-to for family emails.
+function schoolEmail_() {
+  return setting_("SCHOOL_EMAIL", "westwoodcs.help@gmail.com");
+}
+
+var SHEETS = {
+  families: {
+    name: "Registrations",
+    headers: [
+      "Received", "Registration ID", "School year", "Status",
+      "New family", "New address", "Staff or teacher", "Parent representative",
+      "Guardian 1 Chinese name", "Guardian 1 first name", "Guardian 1 last name", "Guardian 1 email",
+      "Guardian 2 Chinese name", "Guardian 2 first name", "Guardian 2 last name", "Guardian 2 email",
+      "Address", "City", "State", "ZIP", "Home phone", "Cell phone",
+      "Students", "Tuition", "Family discount", "Parent duty fee", "Registration fee",
+      "Total due to WCS", "Due to dance teacher", "No photos of child", "Signed by", "Notes",
+    ],
+  },
+  students: {
+    name: "Students",
+    headers: [
+      "Received", "Registration ID", "Family last name", "Guardian 1 email",
+      "Student Chinese name", "First name", "Last name", "Gender", "Date of birth", "School grade in September",
+      "Language class", "Enrichment 1", "Enrichment 2", "Chinese dance", "Tuition", "Due to dance teacher",
+    ],
+  },
+  subscribers: {
+    name: "Newsletter",
+    headers: ["Received", "Email", "Name", "Source"],
+  },
+};
+
+// ---------- Web app entry points ----------
+
+function doGet() {
+  return json_({ ok: true, service: "Westwood Chinese School registration" });
+}
+
+function doPost(e) {
+  try {
+    var body = e && e.postData && e.postData.contents;
+    if (!body || body.length > 100000) return json_({ ok: false, error: "The form data was empty or too large." });
+    var data = JSON.parse(body);
+
+    // Hidden "website" field: people never fill it in, spam bots usually do.
+    if (data.website) return json_({ ok: true });
+
+    if (data.action === "subscribe") return json_(subscribe_(data));
+    if (data.action === "register") return json_(register_(data));
+    return json_({ ok: false, error: "Unknown request." });
+  } catch (err) {
+    console.error(err && err.stack ? err.stack : err);
+    return json_({
+      ok: false,
+      error: "Something went wrong on our side. Please try again, or email " + schoolEmail_() + ".",
+    });
+  }
+}
+
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// ---------- Newsletter ----------
+
+function subscribe_(data) {
+  var email = clean_(data.email, 200).toLowerCase();
+  if (!isEmail_(email)) return { ok: false, error: "Please enter a valid email address." };
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var sheet = sheet_(SHEETS.subscribers);
+    var last = sheet.getLastRow();
+    if (last > 1) {
+      var existing = sheet.getRange(2, 2, last - 1, 1).getValues();
+      for (var i = 0; i < existing.length; i++) {
+        if (String(existing[i][0]).toLowerCase() === email) return { ok: true, already: true };
+      }
+    }
+    sheet.appendRow([new Date(), email, clean_(data.name, 100), clean_(data.source, 50) || "website"]);
+  } finally {
+    lock.releaseLock();
+  }
+  return { ok: true };
+}
+
+// ---------- Registration ----------
+
+function register_(data) {
+  var g = data.family || {};
+  var errors = [];
+
+  var g1 = {
+    zh: clean_(g.g1Chinese, 50), first: clean_(g.g1First, 80), last: clean_(g.g1Last, 80),
+    email: clean_(g.g1Email, 200).toLowerCase(),
+  };
+  var g2 = {
+    zh: clean_(g.g2Chinese, 50), first: clean_(g.g2First, 80), last: clean_(g.g2Last, 80),
+    email: clean_(g.g2Email, 200).toLowerCase(),
+  };
+  if (!g1.first || !g1.last) errors.push("Guardian 1’s first and last name are required.");
+  if (!isEmail_(g1.email)) errors.push("Guardian 1 needs a valid email address.");
+  if (g2.email && !isEmail_(g2.email)) errors.push("Guardian 2’s email address isn’t valid.");
+
+  var addr = {
+    street: clean_(g.address, 200), city: clean_(g.city, 80), state: clean_(g.state, 30),
+    zip: clean_(g.zip, 15), home: clean_(g.homePhone, 30), cell: clean_(g.cellPhone, 30),
+  };
+  if (!addr.street || !addr.city || !addr.state || !addr.zip) errors.push("A full mailing address is required.");
+  if (!addr.cell && !addr.home) errors.push("At least one phone number is required.");
+
+  var raw = Array.isArray(data.students) ? data.students.slice(0, 8) : [];
+  var students = [];
+  for (var i = 0; i < raw.length; i++) {
+    var s = raw[i] || {};
+    var st = {
+      chinese: clean_(s.chineseName, 50), firstName: clean_(s.firstName, 80), lastName: clean_(s.lastName, 80),
+      gender: clean_(s.gender, 20), birthDate: clean_(s.birthDate, 10), grade: clean_(s.grade, 20),
+      language: clean_(s.language, 80), activity1: clean_(s.activity1, 80), activity2: clean_(s.activity2, 80),
+      dance: clean_(s.dance, 80),
+    };
+    if (!st.firstName || !st.lastName) errors.push("Every student needs a first and last name.");
+    students.push(st);
+  }
+  if (!students.length) errors.push("Add at least one student.");
+
+  if (data.agree !== true || !clean_(data.signature, 120)) {
+    errors.push("Please agree to the terms and type your full name to sign.");
+  }
+
+  var catalog = catalog_();
+  var today = Utilities.formatDate(new Date(), "America/New_York", "yyyy-MM-dd");
+  var q = WCSFees.quote(catalog, { students: students }, today);
+  errors = errors.concat(q.problems);
+  if (errors.length) return { ok: false, errors: errors };
+
+  var names = {};
+  for (var n = 0; n < catalog.options.length; n++) {
+    var o = catalog.options[n];
+    names[o.id] = o.name + (o.level ? " (" + o.level + ")" : "") + ", " + o.time;
+  }
+  var label = function (id) { return id ? names[id] || id : ""; };
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  var id;
+  try {
+    id = nextId_(catalog.schoolYear);
+    var now = new Date();
+    sheet_(SHEETS.families).appendRow([
+      now, id, catalog.schoolYear, "New",
+      yes_(g.newFamily), yes_(g.newAddress), yes_(g.staff), yes_(g.parentRep),
+      g1.zh, g1.first, g1.last, g1.email, g2.zh, g2.first, g2.last, g2.email,
+      addr.street, addr.city, addr.state, text_(addr.zip), text_(addr.home), text_(addr.cell),
+      students.length, q.tuition, q.discount, q.parentDuty, q.registrationFee,
+      q.total, q.payTeacher, yes_(data.noPhotos), clean_(data.signature, 120), clean_(data.notes, 1000),
+    ]);
+    var sheet = sheet_(SHEETS.students);
+    for (var k = 0; k < students.length; k++) {
+      var t = students[k];
+      sheet.appendRow([
+        now, id, g1.last, g1.email,
+        t.chinese, t.firstName, t.lastName, t.gender, text_(t.birthDate), text_(t.grade),
+        label(t.language), label(t.activity1), label(t.activity2), label(t.dance),
+        q.students[k].tuition, q.students[k].teacherPaid,
+      ]);
+    }
+  } finally {
+    lock.releaseLock();
+  }
+
+  sendEmails_(id, g1, g2, students, q, catalog, catalog.firstDay && today > catalog.firstDay);
+  return { ok: true, id: id, quote: q };
+}
+
+// Loads the current classes and fees from the website (cached for 10 minutes).
+function catalog_() {
+  var cache = CacheService.getScriptCache();
+  var hit = cache.get("catalog");
+  if (hit) return JSON.parse(hit);
+  var res = UrlFetchApp.fetch(siteUrl_() + "/assets/registration-data.json", { muteHttpExceptions: true });
+  if (res.getResponseCode() !== 200) throw new Error("Could not load class data: HTTP " + res.getResponseCode());
+  var text = res.getContentText();
+  cache.put("catalog", text, 600);
+  return JSON.parse(text);
+}
+
+function nextId_(schoolYear) {
+  var props = PropertiesService.getScriptProperties();
+  var key = "COUNTER_" + schoolYear;
+  var n = Number(props.getProperty(key) || 0) + 1;
+  props.setProperty(key, String(n));
+  var yy = String(schoolYear).replace(/[^0-9]/g, "");
+  return "WCS-" + yy.slice(2, 4) + yy.slice(-2) + "-" + ("000" + n).slice(-4);
+}
+
+// ---------- Email ----------
+
+function sendEmails_(id, g1, g2, students, q, catalog, midYear) {
+  var money = function (n) { return "$" + Number(n).toLocaleString("en-US"); };
+  var rows = "";
+  for (var i = 0; i < q.students.length; i++) {
+    var s = q.students[i];
+    rows += "<tr><td colspan='2' style='padding-top:12px'><strong>" + esc_(s.name) + "</strong></td></tr>";
+    for (var j = 0; j < s.lines.length; j++) {
+      var l = s.lines[j];
+      rows += "<tr><td>" + esc_(l.name + (l.level ? " (" + l.level + ")" : "") + ", " + l.time) +
+        (l.payTo === "teacher" ? " <em>(paid to the dance teacher)</em>" : "") +
+        "</td><td style='text-align:right'>" + money(l.fee) + "</td></tr>";
+    }
+  }
+  var line = function (label, amount) {
+    return "<tr><td>" + label + "</td><td style='text-align:right'>" + amount + "</td></tr>";
+  };
+  var totals =
+    line("Tuition", money(q.tuition)) +
+    (q.discount ? line("Family discount", "−" + money(q.discount)) : "") +
+    line("Parent duty fee (to WCS PTO)", money(q.parentDuty)) +
+    line("Registration fee", money(q.registrationFee) + (q.registrationFeeWaivable ? " (waived if paid in full by " + longDate_(catalog.fees.earlyDeadline) + ")" : "")) +
+    "<tr><td><strong>Total</strong></td><td style='text-align:right'><strong>" + money(q.total) + "</strong></td></tr>" +
+    (q.payTeacher ? line("Chinese dance, paid directly to the dance teacher", money(q.payTeacher)) : "");
+
+  var site = siteUrl_();
+  var html =
+    "<div style='font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f1c1a;max-width:620px'>" +
+    "<p>Dear " + esc_(g1.first) + ",</p>" +
+    "<p>Thank you for registering with Westwood Chinese School for " + esc_(catalog.schoolYear) +
+    ". Your registration ID is <strong>" + id + "</strong>.</p>" +
+    "<table style='border-collapse:collapse;width:100%'>" + rows + "<tr><td colspan='2'><hr></td></tr>" + totals + "</table>" +
+    (midYear ? "<p><strong>Joining mid-year:</strong> the school year has already started, so your tuition will be prorated. " +
+      "We will email you the adjusted amount; please wait for it before paying.</p>" : "") +
+    "<h3 style='margin-top:24px'>How to pay</h3>" +
+    "<p><strong>Tuition and registration fee</strong> (payable to WCS): Zelle <strong>westwoodcs.pay@gmail.com</strong> (preferred), " +
+    "Venmo <strong>@westwoodcs</strong>, or a check payable to <em>WCS</em> mailed to P.O. Box 857, Westwood, MA 02090.</p>" +
+    "<p><strong>Parent duty fee</strong> (payable to WCS PTO, separately): Zelle <strong>westwoodcs.pto@gmail.com</strong>, " +
+    "Venmo <strong>@westwoodcs</strong>, or a separate check payable to <em>WCS PTO</em>.</p>" +
+    "<p>Please include your registration ID <strong>" + id + "</strong> in the payment note.</p>" +
+    "<p>Next: <a href='https://www.signupgenius.com/go/20F0D4FADA82BA6FB6-westwood1'>sign up for a parent duty Sunday</a>, " +
+    "and bring the textbook fee to your language teacher on the first day. Full details: <a href='" + site + "/registration/'>" + site + "/registration/</a></p>" +
+    "<p>To change a class, email registrar@westwoodcs.org with the student’s name and the change.</p>" +
+    "<p>Westwood Chinese School<br>威斯伍中文学校</p></div>";
+
+  var to = [g1.email];
+  if (g2.email && g2.email !== g1.email) to.push(g2.email);
+  MailApp.sendEmail({
+    to: to.join(","),
+    replyTo: schoolEmail_(),
+    name: "Westwood Chinese School",
+    subject: "WCS registration " + id + " received",
+    htmlBody: html,
+  });
+  MailApp.sendEmail({
+    to: schoolEmail_(),
+    replyTo: g1.email,
+    name: "WCS website",
+    subject: "New registration " + id + ": " + g1.first + " " + g1.last + " (" + students.length + " student" + (students.length === 1 ? "" : "s") + ", " + money(q.total) + ")",
+    htmlBody: "<p>A new registration was submitted. It is saved in the Registrations sheet.</p>" + html,
+  });
+}
+
+// ---------- Helpers ----------
+
+function sheet_(def) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName(def.name);
+  if (!sheet) {
+    sheet = ss.insertSheet(def.name);
+    sheet.appendRow(def.headers);
+    sheet.setFrozenRows(1);
+    sheet.getRange(1, 1, 1, def.headers.length).setFontWeight("bold");
+  }
+  return sheet;
+}
+
+// Run once from the editor to create the three tabs.
+function setup() {
+  sheet_(SHEETS.families);
+  sheet_(SHEETS.students);
+  sheet_(SHEETS.subscribers);
+}
+
+function clean_(v, max) {
+  if (v === null || v === undefined) return "";
+  var s = String(v).replace(/[\u0000-\u001f\u007f]/g, " ").trim();
+  // Stop values being treated as spreadsheet formulas.
+  if (/^[=+\-@]/.test(s)) s = "'" + s;
+  return s.slice(0, max || 200);
+}
+function longDate_(iso) {
+  var m = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  var p = String(iso).split("-");
+  return p.length === 3 ? m[Number(p[1]) - 1] + " " + Number(p[2]) + ", " + p[0] : iso;
+}
+function text_(v) { return v ? "'" + String(v).replace(/^'/, "") : ""; }
+function yes_(v) { return v === true || v === "yes" || v === "on" ? "Yes" : ""; }
+function isEmail_(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v || ""); }
+function esc_(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}

@@ -1,0 +1,13 @@
+{%- if site.registrationEndpoint %}
+<form class="signup" data-endpoint="{{ site.registrationEndpoint }}" data-source="{{ signupSource or page.url }}">
+  <h2 class="signup-h">Get school notices by email</h2>
+  <p class="small">Closures, events and registration dates, a few times a month. Unsubscribe any time by replying to any notice.</p>
+  <div class="signup-row">
+    <label class="visually-hidden" for="signup-email-{{ signupSource or 'x' }}">Email address</label>
+    <input id="signup-email-{{ signupSource or 'x' }}" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
+    <button class="btn btn-seal" type="submit">Sign up</button>
+  </div>
+  <div class="hp-signup" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+  <p class="signup-msg" role="status" hidden></p>
+</form>
+{%- endif %}

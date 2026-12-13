@@ -6,7 +6,8 @@
   "scripts": {
     "start": "eleventy --serve",
     "build": "eleventy",
-    "check": "eleventy && node scripts/check-links.js"
+    "test": "eleventy && node --test tests/*.test.js",
+    "check": "eleventy && node scripts/check-links.js && node --test tests/*.test.js"
   },
   "devDependencies": {
     "@11ty/eleventy": "^3.1.8"

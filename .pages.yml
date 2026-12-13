@@ -1,0 +1,298 @@
+# Pages CMS configuration: a web editor for school staff.
+# Staff sign in at https://app.pagescms.org with a GitHub account that has
+# access to this repository. Each save is a commit; the site rebuilds itself
+# within a few minutes. See README.md, "Editing the site in a web browser".
+#
+# Every key in each data file is listed below on purpose, so that saving a
+# file in the editor never drops a setting the site needs.
+
+media:
+  input: src/assets/img/uploads
+  output: /assets/img/uploads
+  extensions: [jpg, jpeg, png, webp, gif, pdf]
+
+content:
+  # ------------------------------------------------------------------ Notices
+  - name: news
+    label: Notices
+    type: collection
+    path: src/news
+    filename: "{year}-{month}-{day}-{primary}.md"
+    exclude: [news.11tydata.js]
+    view:
+      fields: [title, date, draft]
+      primary: title
+      sort: [date]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Title (English)
+        description: Also used for the page address, so keep it short and in English.
+        type: string
+        required: true
+      - name: titleZh
+        label: Title (Chinese)
+        type: string
+      - name: date
+        label: Date posted
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: draft
+        label: Draft (not shown on the site)
+        type: boolean
+        default: false
+      - name: body
+        label: Notice text
+        description: Chinese and English are both fine. Add flyers with the image button.
+        type: rich-text
+
+  # ----------------------------------------------------------------- Calendar
+  - name: calendar
+    label: School calendar
+    type: file
+    path: src/_data/calendar.json
+    format: json
+    fields:
+      - { name: _comment, label: Note for editors, type: text, hidden: true }
+      - { name: year, label: School year, type: string, required: true, description: "For example 2027–2028" }
+      - { name: firstDay, label: First day of school, type: date, options: { format: yyyy-MM-dd } }
+      - { name: lastDay, label: Last day of school, type: date, options: { format: yyyy-MM-dd } }
+      - { name: footnote, label: Note under the calendar, type: string }
+      - { name: fullCalendarImage, label: Full calendar image (optional), type: image }
+      - name: dates
+        label: Dates
+        description: The home page shows the next four. Keep them in date order.
+        type: object
+        list: true
+        fields:
+          - { name: date, label: Date, type: date, required: true, options: { format: yyyy-MM-dd } }
+          - name: type
+            label: Kind
+            type: select
+            required: true
+            options:
+              values:
+                - { value: class, label: "School day (first day, last day)" }
+                - { value: closed, label: "No school" }
+                - { value: event, label: "Event" }
+                - { value: makeup, label: "Snow make-up day" }
+          - { name: label, label: Description (English), type: string, required: true }
+          - { name: labelZh, label: Description (Chinese), type: string }
+
+  # ------------------------------------------------------------------ Classes
+  - name: classes
+    label: Classes and fees
+    type: file
+    path: src/_data/classes.json
+    format: json
+    fields:
+      - { name: schoolYear, label: School year, type: string, required: true }
+      - name: fees
+        label: Family fees
+        type: object
+        fields:
+          - { name: _note, type: text, hidden: true }
+          - { name: parentDuty, label: Parent duty fee ($), type: number }
+          - { name: registration, label: Registration fee ($), type: number }
+          - { name: earlyDeadline, label: Registration fee waived if paid by, type: date, options: { format: yyyy-MM-dd } }
+          - { name: thirdStudentDiscount, label: Third student discount (%), type: number }
+          - { name: fourthStudentDiscount, label: Fourth and later student discount (%), type: number }
+      - name: language
+        label: Chinese language classes
+        type: object
+        fields:
+          - name: heritage
+            label: Mandarin-speaking families (MLP)
+            type: object
+            fields:
+              - { name: title, type: string }
+              - { name: titleZh, type: string }
+              - { name: intro, label: Introduction paragraphs, type: text, list: true }
+              - name: classes
+                type: object
+                list: true
+                fields: &langClass
+                  - { name: id, label: ID (letters and dashes; never change once families have registered), type: string, required: true }
+                  - { name: name, type: string, required: true }
+                  - { name: nameZh, label: Name (Chinese), type: string }
+                  - { name: time, type: string, description: "For example 9:00 – 10:30" }
+                  - { name: fee, label: Tuition ($), type: number }
+                  - { name: who, label: Who it is for, type: string }
+                  - { name: book, label: Textbook link, type: string }
+                  - { name: about, label: Description paragraphs, type: text, list: true }
+                  - { name: adultsOnly, label: Adults only (no parent duty fee), type: boolean }
+          - name: bilingual
+            label: Non-Mandarin-speaking families (Bilingual)
+            type: object
+            fields:
+              - { name: title, type: string }
+              - { name: titleZh, type: string }
+              - { name: intro, label: Introduction paragraphs, type: text, list: true }
+              - { name: classes, type: object, list: true, fields: *langClass }
+          - name: other
+            label: AP, adult and study support
+            type: object
+            fields:
+              - { name: title, type: string }
+              - { name: classes, type: object, list: true, fields: *langClass }
+      - name: kids
+        label: Enrichment classes
+        type: object
+        list: true
+        fields: &activity
+          - { name: id, label: ID (letters and dashes; never change once families have registered), type: string, required: true }
+          - { name: name, type: string, required: true }
+          - { name: nameZh, label: Name (Chinese), type: string }
+          - { name: who, label: Who it is for, type: string }
+          - { name: teacher, type: string }
+          - { name: about, label: Description paragraphs, type: text, list: true }
+          - { name: bring, label: What to bring, type: string }
+          - { name: note, type: string }
+          - { name: ref, label: Link, type: string }
+          - name: sections
+            label: Times and fees
+            type: object
+            list: true
+            fields:
+              - { name: level, type: string }
+              - { name: time, type: string, required: true }
+              - { name: fee, label: Tuition ($), type: number, required: true }
+              - { name: adultsOnly, label: Adults only, type: boolean }
+      - { name: adults, label: Adult classes, type: object, list: true, fields: *activity }
+      - name: dance
+        label: Chinese dance
+        type: object
+        fields:
+          - { name: id, type: string, hidden: true }
+          - { name: name, type: string }
+          - { name: nameZh, type: string }
+          - { name: payTo, label: Paid to, type: select, options: { values: [teacher, school] } }
+          - { name: about, label: Description paragraphs, type: text, list: true }
+          - name: sections
+            label: Times and fees
+            type: object
+            list: true
+            fields:
+              - { name: level, type: string }
+              - { name: time, type: string, required: true }
+              - { name: fee, label: Tuition ($), type: number, required: true }
+
+  # ------------------------------------------------------------------- People
+  - name: people
+    label: School leaders and PTO
+    type: file
+    path: src/_data/people.json
+    format: json
+    fields:
+      - { name: _comment, type: text, hidden: true }
+      - { name: managementYear, label: School year, type: string }
+      - name: management
+        label: School management
+        type: object
+        list: true
+        fields:
+          - { name: role, type: string, required: true }
+          - { name: roleZh, label: Role (Chinese), type: string }
+          - { name: name, type: string, required: true }
+          - { name: nameZh, label: Name (Chinese), type: string }
+      - name: pto
+        label: PTO officers
+        type: object
+        list: true
+        fields:
+          - { name: role, type: string, required: true }
+          - { name: names, type: string, list: true }
+      - name: ptoContact
+        label: PTO contact
+        type: object
+        fields:
+          - { name: name, type: string }
+          - { name: nameZh, type: string }
+          - { name: email, type: string }
+
+  # -------------------------------------------------------------------- Media
+  - name: media
+    label: Videos and press
+    type: file
+    path: src/_data/media.json
+    format: json
+    fields:
+      - name: videos
+        type: object
+        list: true
+        fields:
+          - { name: year, type: number }
+          - { name: title, type: string }
+          - { name: titleZh, type: string }
+          - { name: ids, label: YouTube video IDs, type: string, list: true, description: "The part after v= in a YouTube link" }
+      - name: press
+        type: object
+        list: true
+        fields:
+          - { name: date, type: string }
+          - { name: outlet, type: string }
+          - { name: title, type: string }
+          - { name: url, type: string }
+          - { name: pdf, type: string }
+      - name: newspapers
+        type: object
+        list: true
+        fields:
+          - { name: title, type: string }
+          - { name: url, type: string }
+
+  # ----------------------------------------------------------------- Settings
+  - name: site
+    label: School details and links
+    type: file
+    path: src/_data/site.json
+    format: json
+    fields:
+      - { name: name, type: string, required: true }
+      - { name: nameZh, type: string }
+      - { name: short, type: string }
+      - { name: url, label: Website address, type: string }
+      - { name: schoolYear, label: School year, type: string }
+      - { name: description, label: Description for search engines, type: text }
+      - { name: registrationOpen, label: Registration is open, type: boolean }
+      - { name: registrationEndpoint, label: Registration system address (Google Apps Script web app URL), type: string }
+      - { name: _registrationEndpoint, type: text, hidden: true }
+      - { name: oldRegistrationUrl, label: Old registration form (used when the address above is empty), type: string }
+      - { name: classesAndFeesSheet, label: Classes and fees PDF or sheet, type: string }
+      - { name: classroomAssignments, label: Classroom assignments PDF, type: string }
+      - name: location
+        type: object
+        fields:
+          - { name: building, type: string }
+          - { name: street, type: string }
+          - { name: city, type: string }
+          - { name: directions, type: text }
+          - { name: mapUrl, label: Google Maps link, type: string }
+      - name: mailing
+        label: Mailing address
+        type: object
+        fields:
+          - { name: line1, type: string }
+          - { name: line2, type: string }
+      - { name: email, label: Main email, type: string }
+      - { name: registrarEmail, label: Registrar email, type: string }
+      - { name: paymentsEmail, label: Payments email (Zelle), type: string }
+      - { name: phone, type: string }
+      - { name: phoneHref, label: Phone for links (digits only), type: string }
+      - name: principal
+        type: object
+        fields:
+          - { name: name, type: string }
+          - { name: nameZh, type: string }
+      - name: social
+        label: Outside links
+        type: object
+        fields:
+          - { name: facebookPhotos, label: Facebook photos, type: string }
+          - { name: parentDutySignup, label: Parent duty sign-up (SignUpGenius), type: string }
+          - { name: donateOnline, label: Online donations (Zeffy), type: string }
+          - { name: tutorForm, label: Tutor sign-up form, type: string }

@@ -7,9 +7,19 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/assets": "assets" });
   eleventyConfig.addPassthroughCopy({ "src/static": "/" });
   eleventyConfig.addGlobalData("year", () => new Date().getFullYear());
+  // Register buttons go to the new form once its back end is connected
+  // (site.json registrationEndpoint), and to the old form until then.
+  eleventyConfig.addGlobalData("registerUrl", async () => {
+    const { readFile } = await import("node:fs/promises");
+    const site = JSON.parse(await readFile("src/_data/site.json", "utf8"));
+    return site.registrationEndpoint ? "/register/" : site.oldRegistrationUrl;
+  });
 
   eleventyConfig.addCollection("news", (api) =>
-    api.getFilteredByGlob("src/news/*.md").sort((a, b) => b.date - a.date)
+    api
+      .getFilteredByGlob("src/news/*.md")
+      .filter((post) => !post.data.draft)
+      .sort((a, b) => b.date - a.date)
   );
 
   const parse = (d) => (d instanceof Date ? d : new Date(`${d}T12:00:00Z`));

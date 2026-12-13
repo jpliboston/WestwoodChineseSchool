@@ -1,7 +1,6 @@
 ---
 title: "No school on Sunday, January 25"
 titleZh: "1月25日停课"
-permalink: "/news/no-school-january-25-2026/"
 date: 2026-01-24
 ---
 

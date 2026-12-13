@@ -19,7 +19,7 @@ description: How to register for Westwood Chinese School, the full 2026–2027 c
     <li><strong>On the first day</strong>, bring the textbook fee to your language teacher.</li>
   </ol>
   <div class="actions">
-    <a class="btn btn-seal" href="{{ site.registrationUrl }}">Open the registration form</a>
+    <a class="btn btn-seal" href="{{ registerUrl }}">Open the registration form</a>
     <a class="btn" href="{{ site.classesAndFeesSheet }}">Classes and fees spreadsheet</a>
   </div>
   <p class="small">Need to add, drop or switch a class? Email <a href="mailto:{{ site.registrarEmail }}?subject=Registration%20change">{{ site.registrarEmail }}</a> with the student’s name, the change (add, cancel or switch), the current class and the new class.</p>
@@ -31,11 +31,11 @@ description: How to register for Westwood Chinese School, the full 2026–2027 c
     <dt>Tuition</dt>
     <dd>Per class, for the full school year. See the <a href="#schedule">schedule</a>.</dd>
     <dt>Registration fee</dt>
-    <dd>$50 per family, non-refundable. <strong>Waived</strong> if tuition and the parent duty fee are paid in full by July 31 (checks postmarked by July 31).</dd>
+    <dd>{{ classes.fees.registration | money }} per family, non-refundable. <strong>Waived</strong> if tuition and the parent duty fee are paid in full by {{ classes.fees.earlyDeadline | longDate }} (checks postmarked by that date).</dd>
     <dt>Parent duty fee</dt>
-    <dd>$50 per family per year, non-refundable, paid to WCS PTO. Families taking only adult classes can ask <a href="mailto:{{ site.paymentsEmail }}">{{ site.paymentsEmail }}</a> to waive it.</dd>
+    <dd>{{ classes.fees.parentDuty | money }} per family per year, non-refundable, paid to WCS PTO. Families taking only adult classes can ask <a href="mailto:{{ site.paymentsEmail }}">{{ site.paymentsEmail }}</a> to waive it.</dd>
     <dt>Family discount</dt>
-    <dd>10% off the third student’s tuition and 20% off the fourth student and beyond, when paid in full. The discount applies to the students with the lowest tuition.</dd>
+    <dd>{{ classes.fees.thirdStudentDiscount }}% off the third student’s tuition and {{ classes.fees.fourthStudentDiscount }}% off the fourth student and beyond, when paid in full. The discount applies to the students with the lowest tuition.</dd>
     <dt>Textbooks</dt>
     <dd>Paid to the teacher in class on the first day. Keep the plastic wrap on until you are sure you will stay in the class: opened books can’t be returned.</dd>
     <dt>Joining late</dt>
@@ -104,16 +104,14 @@ description: How to register for Westwood Chinese School, the full 2026–2027 c
     </table>
   </div>
 
-  {%- for slot in [["9:15", "Early, 9:15 – 10:30"], ["10:30", "First period, 10:30 – 11:30"], ["11:30", "Second period, 11:30 – 12:30"]] %}
+  {%- for group in catalog.activitySlots %}
   <div class="table-scroll">
     <table>
-      <caption>Enrichment: {{ slot[1] }}</caption>
-      <thead><tr><th scope="col">Class</th><th scope="col">Level</th><th scope="col" class="num">Tuition</th></tr></thead>
+      <caption>Enrichment starting at {{ group.label }}</caption>
+      <thead><tr><th scope="col">Class</th><th scope="col">Level</th><th scope="col">Time</th><th scope="col" class="num">Tuition</th></tr></thead>
       <tbody>
-        {%- for r in classes.enrichmentRows %}
-        {%- if r.time.startsWith(slot[0]) %}
-        <tr><th scope="row"><a href="{{ (r.path + r.id) }}">{{ r.name }}</a></th><td>{{ r.level or "" }}</td><td class="num">{{ r.fee | money }}</td></tr>
-        {%- endif %}
+        {%- for o in group.options %}
+        <tr><th scope="row"><a href="{{ o.page }}">{{ o.name }}</a></th><td>{{ o.level }}</td><td class="time">{{ o.time }}</td><td class="num">{{ o.fee | money }}</td></tr>
         {%- endfor %}
       </tbody>
     </table>
@@ -144,6 +142,6 @@ description: How to register for Westwood Chinese School, the full 2026–2027 c
     <li><a href="#refunds">Refunds</a></li>
     <li><a href="#schedule">Schedule and tuition</a></li>
   </ul>
-  <p><a class="btn btn-seal" href="{{ site.registrationUrl }}">Register</a></p>
+  <p><a class="btn btn-seal" href="{{ registerUrl }}">Register</a></p>
 </aside>
 </div>

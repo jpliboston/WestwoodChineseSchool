@@ -56,6 +56,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 html {
   -webkit-text-size-adjust: 100%;
@@ -682,3 +683,175 @@ details.faq > div { padding-bottom: var(--s1); }
 .cal .event span:first-of-type::before { content: ""; }
 .cal .closed strong { color: var(--seal-deep); font-weight: 600; }
 .cal .makeup { color: var(--ink-soft); }
+
+/* ---------- Forms ---------- */
+
+input, select, textarea, button { font: inherit; color: inherit; }
+
+.reg label, .signup label {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+.reg label > input:not([type="checkbox"]), .reg label > select, .reg label > textarea { display: block; margin-top: 0.3rem; }
+.reg input:not([type="checkbox"]), .reg select, .reg textarea,
+.signup input:not([type="checkbox"]) {
+  width: 100%;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid #b9ad9c;
+  border-radius: var(--radius);
+  background: #fff;
+  font-weight: 400;
+  min-height: 2.6rem;
+}
+.reg select { padding-right: 0.3rem; }
+.reg textarea { resize: vertical; }
+.reg input:focus, .reg select:focus, .reg textarea:focus,
+.signup input:focus { outline: 2px solid var(--ink); outline-offset: 1px; border-color: var(--ink); }
+.reg [aria-invalid="true"] { border-color: var(--seal); outline: 1px solid var(--seal); }
+.reg input[type="checkbox"] { width: 1.1rem; height: 1.1rem; margin: 0.2rem 0 0; accent-color: var(--seal); flex: none; }
+.opt, .req-note { font-weight: 400; font-size: 0.85rem; color: var(--ink-soft); }
+
+/* ---------- Registration ---------- */
+
+.reg {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19rem;
+  gap: var(--s3);
+  align-items: start;
+}
+.reg-section {
+  border: 0;
+  border-top: 2px solid var(--ink);
+  margin: 0 0 var(--s3);
+  padding: var(--s1) 0 0;
+  min-width: 0;
+}
+.reg-section legend {
+  float: left;
+  width: 100%;
+  font: 600 1.45rem/1.25 var(--serif);
+  margin-bottom: var(--s1);
+}
+.reg-section legend + * { clear: left; }
+.step {
+  display: inline-block;
+  min-width: 1.7rem;
+  margin-right: 0.35rem;
+  color: var(--seal);
+  font-variant-numeric: tabular-nums;
+}
+.reg-section h3 { font-size: 1.05rem; margin: var(--s2) 0 var(--s0); }
+
+.grid-4, .grid-2, .grid-addr { display: grid; gap: var(--s1) var(--s1); }
+.grid-4 { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
+.grid-2 { grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); margin-top: var(--s1); }
+.grid-addr { grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); }
+.grid-addr .span-2 { grid-column: span 2; }
+
+.checks { display: grid; gap: 0.5rem; margin: var(--s1) 0; }
+.reg .checks label { display: flex; align-items: flex-start; gap: 0.6rem; font-weight: 400; }
+
+.student {
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--ink);
+  background: #fff;
+  padding: var(--s1) var(--s1) var(--s2);
+  margin-bottom: var(--s1);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+.student-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s1); }
+.student-head h3 { margin: 0 0 var(--s0); }
+.class-picks { border-top: 1px dashed var(--rule); padding-top: var(--s1); }
+.link-btn {
+  background: none;
+  border: 0;
+  padding: 0.2rem 0;
+  color: var(--seal);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.link-btn:hover { color: var(--seal-deep); }
+
+.waiver { margin-bottom: var(--s1); }
+.waiver summary { cursor: pointer; font-weight: 500; padding: 0.3rem 0; }
+.waiver-text {
+  max-height: 22rem;
+  overflow: auto;
+  font-size: 0.9rem;
+  border: 1px solid var(--rule);
+  background: #fff;
+  padding: var(--s1);
+  margin-top: var(--s0);
+}
+.waiver-text p { max-width: none; }
+
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+.reg-summary {
+  position: sticky;
+  top: var(--s1);
+  border-top: 2px solid var(--ink);
+  padding-top: var(--s1);
+}
+.reg-summary h2 { font-size: 1.45rem; margin-bottom: var(--s1); }
+.sum-student { margin-bottom: var(--s1); }
+.sum-name { font-weight: 600; margin: 0 0 0.25rem; }
+.reg-summary ul, .reg-done ul { list-style: none; padding: 0; margin: 0; }
+.sum-student li, .sum-totals li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s0);
+  font-size: 0.93rem;
+  padding: 0.2rem 0;
+  font-variant-numeric: tabular-nums;
+}
+.sum-student li > span:last-child, .sum-totals li > span:last-child { white-space: nowrap; }
+.sum-totals { border-top: 1px solid var(--rule); padding-top: var(--s-1) !important; margin-bottom: var(--s1) !important; }
+.sum-grand { border-top: 1px solid var(--ink); margin-top: 0.3rem; padding-top: 0.45rem !important; font-weight: 600; font-size: 1.05rem !important; }
+.clash { color: var(--seal-deep); font-weight: 500; font-size: 0.93rem; }
+.form-errors {
+  border-left: 3px solid var(--seal);
+  background: var(--seal-wash);
+  padding: var(--s0) var(--s1);
+  margin-bottom: var(--s1);
+  font-size: 0.93rem;
+}
+.form-errors ul { list-style: disc; padding-left: 1.1rem; margin: 0; }
+.form-errors p { margin-bottom: 0.3rem; }
+.reg-submit { width: 100%; margin-bottom: var(--s0); cursor: pointer; }
+.reg-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.reg-done { max-width: var(--measure); }
+.reg-done:focus { outline: none; }
+.reg-done #done-summary { max-width: 26rem; margin: var(--s1) 0 var(--s2); }
+
+@media (max-width: 60rem) {
+  .reg { grid-template-columns: 1fr; gap: 0; }
+  .reg-summary { position: static; }
+}
+@media (max-width: 22rem) {
+  .grid-addr .span-2 { grid-column: auto; }
+}
+
+@media print {
+  .masthead, .topline, .footer, .page-head, .reg-done button { display: none; }
+}
+
+/* ---------- Newsletter sign-up ---------- */
+
+.signup { max-width: 30rem; }
+.signup-row { display: flex; gap: var(--s0); flex-wrap: wrap; }
+.signup-row input { flex: 1 1 14rem; width: auto !important; }
+.signup-row .btn { cursor: pointer; }
+.signup-msg { margin-top: var(--s-1); font-size: 0.93rem; }
+.hp-signup { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.signup { margin: var(--s2) 0; }
+.signup-h { font-size: 1.15rem; margin-bottom: 0.3rem; }
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

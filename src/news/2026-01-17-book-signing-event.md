@@ -1,7 +1,6 @@
 ---
 title: "Book signing with alumna Emily Quan"
 titleZh: "《我心飞翔》作者签名售书活动"
-permalink: "/news/book-signing-event/"
 date: 2026-01-17
 ---
 

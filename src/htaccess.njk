@@ -1,0 +1,15 @@
+---
+permalink: /.htaccess
+eleventyExcludeFromCollections: true
+---
+# Westwood Chinese School: Apache settings for the new static site.
+# Generated from src/_data/redirects.json. Only used if the site is hosted on
+# an Apache server; on GitHub Pages the redirect pages do the same job.
+
+ErrorDocument 404 /404.html
+
+# Old WordPress addresses -> new pages, so existing links and bookmarks keep working.
+RedirectMatch 301 ^/wp/(.*)$ /$1
+{%- for r in redirects.pages %}
+Redirect 301 {{ r.from | replace(r/\/$/, "") }} {{ r.to }}
+{%- endfor %}

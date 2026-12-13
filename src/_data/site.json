@@ -5,12 +5,9 @@
   "url": "https://www.westwoodcs.org",
   "schoolYear": "2026–2027",
   "description": "Sunday Chinese language and enrichment classes for children and adults at Westwood High School, Westwood, Massachusetts.",
-
-  "registrationUrl": "https://www.westwoodcs.org/cgi-bin/Registration/Registration.php",
   "registrationOpen": true,
   "classesAndFeesSheet": "https://docs.google.com/spreadsheets/d/1J-lwidnvgZD5ApRsJORyTW5owgdeOBT4FUDQb_n7vLs/edit?usp=sharing",
-  "classroomAssignments": "https://www.westwoodcs.org/wp-content/uploads/2026/09/2026-2027-WCS-Classroom-Assignments.pdf",
-
+  "classroomAssignments": "/assets/files/2026-2027-WCS-Classroom-Assignments.pdf",
   "location": {
     "building": "Westwood High School",
     "street": "200 Nahatan Street",
@@ -22,18 +19,22 @@
     "line1": "P.O. Box 857",
     "line2": "Westwood, MA 02090"
   },
-
   "email": "westwoodcs.help@gmail.com",
   "registrarEmail": "registrar@westwoodcs.org",
   "paymentsEmail": "westwoodcs.pay@gmail.com",
   "phone": "617-860-9090",
   "phoneHref": "+16178609090",
-  "principal": { "name": "Jieping (Grace) Li", "nameZh": "李捷萍" },
-
+  "principal": {
+    "name": "Jieping (Grace) Li",
+    "nameZh": "李捷萍"
+  },
   "social": {
     "facebookPhotos": "https://www.facebook.com/westwoodchineseschool/photos_albums",
     "parentDutySignup": "https://www.signupgenius.com/go/20F0D4FADA82BA6FB6-westwood1",
     "donateOnline": "https://www.zeffy.com/en-US/donation-form/support-westwood-chinese-school-and-society",
     "tutorForm": "https://forms.gle/nbfAFEnBNRZ3R8ZP6"
-  }
+  },
+  "registrationEndpoint": "",
+  "_registrationEndpoint": "Paste the Google Apps Script web app URL here (see apps-script/README.md). While empty, the Register buttons go to the old registration form.",
+  "oldRegistrationUrl": "https://www.westwoodcs.org/cgi-bin/Registration/Registration.php"
 }

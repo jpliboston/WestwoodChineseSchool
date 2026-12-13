@@ -1,7 +1,6 @@
 ---
 title: "No school on Sunday, September 20"
 titleZh: "紧急通知：9月20日停课"
-permalink: "/news/no-school-september-20-2026/"
 date: 2026-09-17
 ---
 
