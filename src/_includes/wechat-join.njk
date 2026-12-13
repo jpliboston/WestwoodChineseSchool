@@ -1,0 +1,11 @@
+{#- WeChat groups: scan the admin's code to be invited. Pass `wechatClass` for placement styles. -#}
+<div class="wechat {{ wechatClass }}">
+  <a class="wechat-qr" href="{{ site.social.wechatQr }}" title="Open the QR code full size">
+    <img src="{{ site.social.wechatQr }}" alt="WeChat QR code to add the school's WeChat admin" width="480" height="480" loading="lazy">
+  </a>
+  <div class="wechat-text">
+    <p class="wechat-h">Join our WeChat groups <span lang="zh-Hans">加入微信群</span></p>
+    <p class="wechat-note">Scan to add our admin, who will invite you.<br><span lang="zh-Hans">扫码添加管理员，邀请您入群。</span></p>
+    <p class="wechat-phone">On your phone? Tap the code, save the image, then in WeChat choose Scan → Album.</p>
+  </div>
+</div>

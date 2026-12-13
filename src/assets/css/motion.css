@@ -32,6 +32,9 @@ a, .btn, .site-nav a, .subnav a, .link-btn, .menu-toggle {
   .social svg { transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1); }
   .aside .social a:hover svg { transform: scale(1.12); }
 
+  .wechat-qr { transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.3s ease; }
+  .wechat-qr:hover { transform: translateY(-2px); box-shadow: 0 8px 18px -10px rgba(0, 0, 0, 0.6); }
+
   /* ---------- Arrow links: the arrow nudges forward ---------- */
 
   .arrow-link::after {
