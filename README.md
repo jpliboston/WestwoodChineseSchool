@@ -84,8 +84,15 @@ places is in [docs/chinese-to-review.md](docs/chinese-to-review.md).
 ## Social media
 
 The Instagram and Facebook icons in the footer and on **Videos, photos and press** use the
-links under **School details and links → Outside links**. A WeChat groups QR code (scan to add
-the admin, who invites families to the groups) is waiting in pull request 12.
+links under **School details and links → Outside links**. The same two places show a WeChat
+QR code: families scan it to add the school's WeChat admin, who invites them to the school
+groups. To change the code, replace `src/assets/img/wechat-admin-qr.png` (only the QR code, no
+profile photo or name).
+
+## Security
+
+How to report a security problem, and how families' registration details are kept, is in
+[SECURITY.md](SECURITY.md).
 
 ## If a publish fails
 
