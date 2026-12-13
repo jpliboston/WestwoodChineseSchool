@@ -20,7 +20,9 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  # Let a running deploy finish; a newer push waits its turn instead of
+  # cancelling it (cancelled Pages deploys block the next one for a while).
+  cancel-in-progress: false
 
 jobs:
   build:
