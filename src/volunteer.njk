@@ -1,0 +1,111 @@
+---
+layout: page.njk
+title: Volunteer or teach
+titleZh: 志愿者与教师报名
+permalink: /volunteer/
+lede: "Westwood Chinese School is run by parents, teachers and friends who give a few hours of their time. Tell us how you’d like to help and we’ll be in touch. <span class=\"zh-line\" lang=\"zh-Hans\">威斯伍中文学校依靠家长、老师和朋友们的热心付出。请告诉我们您想如何参与，我们会尽快与您联系。</span>"
+description: Sign up to volunteer, teach or assist at Westwood Chinese School.
+---
+{#- Chinese text on this page was translated by Claude. Please ask a native speaker at the school to check it (see docs/chinese-to-review.md). #}
+
+<div class="vol-intro cols">
+  <div>
+    <h2 >Ways to help <span class="zh" lang="zh-Hans">参与方式</span></h2>
+    <ul>
+      <li><strong>Teach or substitute</strong> a Chinese language or enrichment class on Sunday mornings.</li>
+      <li><strong>Assist a teacher</strong> in the classroom. High school students are welcome and can earn community service hours.</li>
+      <li><strong>Help with events</strong> such as Chinese New Year, the storytelling contest and Cultural Night.</li>
+      <li><strong>Set up and clean up</strong>, staff the front desk, take photos or help with fundraising.</li>
+    </ul>
+  </div>
+  <div>
+    <h2 >Good to know <span class="zh" lang="zh-Hans">须知</span></h2>
+    <ul>
+      <li>Any amount of time helps, from one event a year to every Sunday.</li>
+      <li>This is separate from <a href="{{ '/families/#parent-duty' }}">parent duty</a>, which every family signs up for on SignUpGenius.</li>
+      <li>Your details go only to the school. Questions? Email <a href="mailto:{{ site.email }}">{{ site.email }}</a>.</li>
+    </ul>
+  </div>
+</div>
+
+{%- if not site.registrationEndpoint %}
+<div class="note">
+  <p><strong>The sign-up form isn’t switched on yet.</strong> Please email <a href="mailto:{{ site.email }}">{{ site.email }}</a> and tell us how you’d like to help.</p>
+</div>
+{%- endif %}
+
+<noscript>
+  <div class="note"><p>This form needs JavaScript. If you can’t turn it on, email <a href="mailto:{{ site.email }}">{{ site.email }}</a> and tell us how you’d like to help.</p></div>
+</noscript>
+
+<form id="vol-form" class="reg vol" novalidate data-endpoint="{{ site.registrationEndpoint }}" data-email="{{ site.email }}">
+  <fieldset class="reg-section">
+    <legend><span class="step">1</span> About you <span class="zh" lang="zh-Hans">个人信息</span></legend>
+    <div class="grid-4">
+      <label>First name <span class="zh" lang="zh-Hans">名</span> <input name="firstName" required autocomplete="given-name" maxlength="80"></label>
+      <label>Last name <span class="zh" lang="zh-Hans">姓</span> <input name="lastName" required autocomplete="family-name" maxlength="80"></label>
+      <label>Chinese name <span class="zh" lang="zh-Hans">中文名</span> <span class="opt">optional 选填</span> <input name="chineseName" lang="zh-Hans" maxlength="50"></label>
+      <label>Email <span class="zh" lang="zh-Hans">电子邮箱</span> <input name="email" type="email" required autocomplete="email" maxlength="200"></label>
+      <label>Phone <span class="zh" lang="zh-Hans">电话</span> <span class="opt">optional 选填</span> <input name="phone" type="tel" autocomplete="tel" maxlength="30"></label>
+      <label>I am a <span class="zh" lang="zh-Hans">身份</span>
+        <select name="role">
+          <option value="">–</option>
+          <option value="parent">WCS parent 本校家长</option>
+          <option value="student">WCS student 本校学生</option>
+          <option value="alumni">Former student or parent 往届学生或家长</option>
+          <option value="community">Community member 社区人士</option>
+        </select>
+      </label>
+      <label class="span-2">Your children at WCS <span class="zh" lang="zh-Hans">在校子女</span> <span class="opt">optional 选填</span> <input name="children" maxlength="200" placeholder="Names and classes 姓名和班级"></label>
+    </div>
+  </fieldset>
+
+  <fieldset class="reg-section">
+    <legend><span class="step">2</span> How you’d like to help <span class="zh" lang="zh-Hans">参与意向</span></legend>
+    <p class="muted">Choose as many as you like. <span lang="zh-Hans">可多选。</span></p>
+    <div class="checks vol-checks" id="interests">
+      <label><input type="checkbox" name="interests" value="teach"> <span>Teach a class <span class="zh" lang="zh-Hans">担任老师</span></span></label>
+      <label><input type="checkbox" name="interests" value="substitute"> <span>Substitute teacher <span class="zh" lang="zh-Hans">代课老师</span></span></label>
+      <label><input type="checkbox" name="interests" value="ta"> <span>Teaching assistant <span class="zh" lang="zh-Hans">助教</span></span></label>
+      <label><input type="checkbox" name="interests" value="events"> <span>School events and performances <span class="zh" lang="zh-Hans">学校活动和演出</span></span></label>
+      <label><input type="checkbox" name="interests" value="setup"> <span>Setup and cleanup <span class="zh" lang="zh-Hans">布置和清理</span></span></label>
+      <label><input type="checkbox" name="interests" value="frontdesk"> <span>Front desk and office help <span class="zh" lang="zh-Hans">前台和行政</span></span></label>
+      <label><input type="checkbox" name="interests" value="media"> <span>Photos, website and newsletter <span class="zh" lang="zh-Hans">摄影、网站和通讯</span></span></label>
+      <label><input type="checkbox" name="interests" value="fundraising"> <span>Fundraising <span class="zh" lang="zh-Hans">筹款</span></span></label>
+      <label><input type="checkbox" name="interests" value="tutor"> <span>Peer tutoring (students) <span class="zh" lang="zh-Hans">学生互助辅导</span></span></label>
+      <label><input type="checkbox" name="interests" value="other"> <span>Something else <span class="zh" lang="zh-Hans">其他</span></span></label>
+    </div>
+    <div class="grid-2">
+      <label>If you’d like to teach: subjects, grades and experience <span class="zh" lang="zh-Hans">如想任教：科目、年级和教学经验</span> <span class="opt">optional 选填</span> <textarea name="experience" rows="3" maxlength="1000"></textarea></label>
+      <label>Languages you speak <span class="zh" lang="zh-Hans">会说的语言</span> <span class="opt">optional 选填</span> <input name="languages" maxlength="100" placeholder="e.g. Mandarin, English, Cantonese"></label>
+    </div>
+  </fieldset>
+
+  <fieldset class="reg-section">
+    <legend><span class="step">3</span> When you’re free <span class="zh" lang="zh-Hans">可参与时间</span></legend>
+    <div class="checks vol-checks">
+      <label><input type="checkbox" name="availability" value="sun-am"> <span>Sunday mornings, 9:00 – 12:30 <span class="zh" lang="zh-Hans">周日上午</span></span></label>
+      <label><input type="checkbox" name="availability" value="sun-pm"> <span>Sunday afternoons <span class="zh" lang="zh-Hans">周日下午</span></span></label>
+      <label><input type="checkbox" name="availability" value="events"> <span>Special events only <span class="zh" lang="zh-Hans">仅限特别活动</span></span></label>
+      <label><input type="checkbox" name="availability" value="weekday"> <span>Weekdays or evenings, from home <span class="zh" lang="zh-Hans">平日或晚上（在家）</span></span></label>
+    </div>
+    <div class="grid-2">
+      <label>Anything else we should know? <span class="zh" lang="zh-Hans">其他说明</span> <span class="opt">optional 选填</span> <textarea name="message" rows="3" maxlength="1000"></textarea></label>
+    </div>
+    <div class="hp" aria-hidden="true">
+      <label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label>
+    </div>
+  </fieldset>
+
+  <div id="vol-errors" class="form-errors" role="alert" hidden></div>
+  <p><button type="submit" class="btn btn-seal vol-submit"{% if not site.registrationEndpoint %} disabled{% endif %}>Send <span class="zh" lang="zh-Hans">提交</span></button></p>
+</form>
+
+<section id="vol-done" class="reg-done" hidden tabindex="-1" aria-labelledby="vol-done-h">
+  <h2 id="vol-done-h">Thank you! <span class="zh" lang="zh-Hans">谢谢您！</span></h2>
+  <p>We’ve received your details and someone from the school will be in touch soon. <span id="vol-mail-ok">A copy has been emailed to <strong id="vol-email"></strong>.</span></p>
+  <p lang="zh-Hans">我们已收到您的信息，学校会尽快与您联系。</p>
+  <p><a href="{{ '/' }}">Back to the home page</a></p>
+</section>
+
+<script src="/assets/js/volunteer.js"></script>

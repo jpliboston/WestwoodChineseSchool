@@ -1,5 +1,5 @@
 /**
- * Westwood Chinese School: registration and newsletter back end.
+ * Westwood Chinese School: registration, newsletter and volunteer back end.
  *
  * Runs as a Google Apps Script web app attached to a Google Sheet that the
  * school owns. The website posts registrations and newsletter sign-ups here;
@@ -50,6 +50,40 @@ var SHEETS = {
     name: "Newsletter",
     headers: ["Received", "Email", "Name", "Source"],
   },
+  volunteers: {
+    name: "Volunteers",
+    headers: [
+      "Received", "Status", "First name", "Last name", "Chinese name", "Email", "Phone",
+      "Connection to WCS", "Children at WCS", "Interests", "Subjects or experience",
+      "Availability", "Languages", "Message",
+    ],
+  },
+};
+
+// What volunteers can tick on /volunteer/. Anything else sent is ignored.
+var VOLUNTEER_INTERESTS = {
+  teach: "Teach a class",
+  substitute: "Substitute teacher",
+  ta: "Teaching assistant",
+  events: "School events and performances",
+  setup: "Setup and cleanup",
+  frontdesk: "Front desk and office help",
+  media: "Photos, website and newsletter",
+  fundraising: "Fundraising",
+  tutor: "Peer tutoring (students)",
+  other: "Something else",
+};
+var VOLUNTEER_TIMES = {
+  "sun-am": "Sunday mornings",
+  "sun-pm": "Sunday afternoons",
+  events: "Special events only",
+  weekday: "Weekdays or evenings, from home",
+};
+var VOLUNTEER_ROLES = {
+  parent: "WCS parent",
+  student: "WCS student",
+  alumni: "Former student or parent",
+  community: "Community member",
 };
 
 // ---------- Web app entry points ----------
@@ -69,6 +103,7 @@ function doPost(e) {
 
     if (data.action === "subscribe") return json_(subscribe_(data));
     if (data.action === "register") return json_(register_(data));
+    if (data.action === "volunteer") return json_(volunteer_(data));
     return json_({ ok: false, error: "Unknown request." });
   } catch (err) {
     console.error(err && err.stack ? err.stack : err);
@@ -105,6 +140,99 @@ function subscribe_(data) {
     lock.releaseLock();
   }
   return { ok: true };
+}
+
+// ---------- Volunteers and teachers ----------
+
+function volunteer_(data) {
+  var v = {
+    first: clean_(data.firstName, 80), last: clean_(data.lastName, 80), zh: clean_(data.chineseName, 50),
+    email: clean_(data.email, 200).toLowerCase(), phone: clean_(data.phone, 30),
+    role: VOLUNTEER_ROLES[data.role] || "", children: clean_(data.children, 200),
+    experience: clean_(data.experience, 1000), languages: clean_(data.languages, 100),
+    message: clean_(data.message, 1000),
+  };
+  var pick = function (list, allowed) {
+    var out = [];
+    (Array.isArray(list) ? list : []).forEach(function (k) {
+      if (Object.prototype.hasOwnProperty.call(allowed, k) && out.indexOf(allowed[k]) < 0) out.push(allowed[k]);
+    });
+    return out;
+  };
+  v.interests = pick(data.interests, VOLUNTEER_INTERESTS);
+  v.times = pick(data.availability, VOLUNTEER_TIMES);
+
+  var errors = [];
+  if (!v.first || !v.last) errors.push("Please enter your first and last name.");
+  if (!isEmail_(v.email)) errors.push("Please enter a valid email address.");
+  if (!v.interests.length) errors.push("Please choose at least one way you’d like to help.");
+  if (errors.length) return { ok: false, errors: errors };
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  var row;
+  try {
+    var sheet = sheet_(SHEETS.volunteers);
+    sheet.appendRow([
+      new Date(), "New", v.first, v.last, v.zh, v.email, text_(v.phone), v.role, v.children,
+      v.interests.join(", "), v.experience, v.times.join(", "), v.languages, v.message,
+    ]);
+    row = sheet.getLastRow();
+  } finally {
+    lock.releaseLock();
+  }
+
+  // Saved already, so a failed email only flags the row (as for registrations).
+  var emailSent = true;
+  try {
+    sendVolunteerEmails_(v);
+  } catch (err) {
+    emailSent = false;
+    console.error("Volunteer email not sent: " + (err && err.message ? err.message : err));
+    try {
+      var sheet2 = sheet_(SHEETS.volunteers);
+      if (sheet2.getRange(row, 6).getValue() === v.email) sheet2.getRange(row, 2).setValue("New (email not sent)");
+    } catch (e2) { /* the row is saved either way */ }
+  }
+  return { ok: true, emailSent: emailSent };
+}
+
+function sendVolunteerEmails_(v) {
+  var item = function (label, value) {
+    return value ? "<tr><td style='padding:2px 12px 2px 0;vertical-align:top'><strong>" + label + "</strong></td><td>" + esc_(value) + "</td></tr>" : "";
+  };
+  var details =
+    "<table style='border-collapse:collapse'>" +
+    item("Name", v.first + " " + v.last + (v.zh ? " (" + v.zh + ")" : "")) +
+    item("Email", v.email) + item("Phone", v.phone) + item("Connection", v.role) +
+    item("Children at WCS", v.children) + item("Would like to help with", v.interests.join(", ")) +
+    item("Subjects or experience", v.experience) + item("Available", v.times.join(", ")) +
+    item("Languages", v.languages) + item("Message", v.message) +
+    "</table>";
+  var wrap = function (inner) {
+    return "<div style='font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f1c1a;max-width:620px'>" + inner + "</div>";
+  };
+  MailApp.sendEmail({
+    to: schoolEmail_(),
+    replyTo: v.email,
+    name: "WCS website",
+    subject: "New volunteer: " + v.first + " " + v.last + " (" + v.interests.join(", ") + ")",
+    htmlBody: wrap("<p>Someone signed up to volunteer or teach. It is saved in the Volunteers sheet. Reply to this email to answer them.</p>" + details),
+  });
+  MailApp.sendEmail({
+    to: v.email,
+    replyTo: schoolEmail_(),
+    name: "Westwood Chinese School",
+    subject: "Thank you for offering to help at Westwood Chinese School",
+    htmlBody: wrap(
+      "<p>Dear " + esc_(v.first) + ",</p>" +
+      "<p>Thank you for offering to help at Westwood Chinese School. Someone from the school will be in touch soon. " +
+      "Here is what you sent us:</p>" + details +
+      "<p>If anything changes, just reply to this email.</p>" +
+      "<p lang='zh'>感谢您愿意为威斯伍中文学校出力！学校会尽快与您联系。如有变动，请直接回复此邮件。</p>" +
+      "<p>Westwood Chinese School<br>威斯伍中文学校</p>"
+    ),
+  });
 }
 
 // ---------- Registration ----------
@@ -310,11 +438,12 @@ function sheet_(def) {
   return sheet;
 }
 
-// Run once from the editor to create the three tabs.
+// Run once from the editor to create the tabs.
 function setup() {
   sheet_(SHEETS.families);
   sheet_(SHEETS.students);
   sheet_(SHEETS.subscribers);
+  sheet_(SHEETS.volunteers);
 }
 
 function clean_(v, max) {

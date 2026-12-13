@@ -1,6 +1,7 @@
-# Registration and newsletter back end
+# Registration, newsletter and volunteer back end
 
-The registration form at `/register/` and the newsletter sign-up boxes send
+The registration form at `/register/`, the newsletter sign-up boxes and the
+volunteer sign-up at `/volunteer/` send
 their answers to a small Google Apps Script attached to a Google Sheet that
 the school owns. The script:
 
@@ -12,7 +13,10 @@ the school owns. The script:
   **Students** sheet, with a registration ID such as `WCS-2627-0001`;
 - emails the family a confirmation with their total and payment steps, and
   sends a copy to the school;
-- adds newsletter sign-ups to the **Newsletter** sheet (each email once).
+- adds newsletter sign-ups to the **Newsletter** sheet (each email once);
+- adds volunteer and teacher sign-ups to the **Volunteers** sheet, emails the
+  school (reply goes straight to the volunteer) and sends the volunteer a
+  thank-you copy.
 
 Nothing is stored anywhere else. The school's Google account owns all the data.
 
@@ -40,7 +44,7 @@ a personal one, so the sheet and the emails stay with the school.
 4. **Create the tabs.** At the top of the editor, choose the `setup`
    function and click **Run**. Google asks for permission the first time:
    choose the school account, then **Advanced → Go to (project name)** →
-   **Allow**. The sheet now has Registrations, Students and Newsletter tabs.
+   **Allow**. The sheet now has Registrations, Students, Newsletter and Volunteers tabs.
 5. **Settings.** In **Project Settings → Script properties**, add:
 
    | Property | Value |

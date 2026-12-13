@@ -915,3 +915,19 @@ input, select, textarea, button { font: inherit; color: inherit; }
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* ---------- Volunteer sign-up ---------- */
+
+.vol { display: block; max-width: 52rem; }
+.vol-intro { margin-bottom: var(--s3); max-width: 60rem; }
+.vol-intro h2 { font-size: 1.2rem; margin-bottom: var(--s0); }
+.vol-intro ul { padding-left: 1.1rem; margin: 0; }
+.vol-intro li { margin-bottom: 0.4rem; }
+.vol-checks { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+.vol .grid-4 .span-2 { grid-column: span 2; }
+.vol .form-errors { margin-bottom: var(--s1); }
+.vol-submit { min-width: 12rem; cursor: pointer; }
+.vol-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+@media (max-width: 40rem) {
+  .vol .grid-4 .span-2 { grid-column: auto; }
+}

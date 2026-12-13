@@ -197,3 +197,49 @@ test("a failed confirmation email still saves the registration and reports succe
   assert.equal(sheets.Registrations.rows.length, 2);
   assert.equal(sheets.Registrations.rows[1][3], "New (email not sent)");
 });
+
+const volunteer = (extra = {}) => ({
+  action: "volunteer", firstName: "Li", lastName: "Wang", email: "Li@Example.com", phone: "617-555-0101",
+  role: "parent", interests: ["teach", "setup", "bogus"], availability: ["sun-am"],
+  experience: "Taught 3rd grade Chinese", ...extra,
+});
+
+test("records a volunteer sign-up and emails the school and the volunteer", () => {
+  const { post, sheets, mails } = load();
+  const res = post(volunteer());
+  assert.equal(res.ok, true, JSON.stringify(res));
+  const rows = sheets.Volunteers.rows;
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0][0], "Received");
+  assert.equal(rows[1][5], "li@example.com");
+  assert.equal(rows[1][6], "'617-555-0101");
+  assert.equal(rows[1][7], "WCS parent");
+  assert.equal(rows[1][9], "Teach a class, Setup and cleanup");
+  assert.equal(rows[1][11], "Sunday mornings");
+  assert.equal(mails.length, 2);
+  assert.equal(mails[0].replyTo, "li@example.com");
+  assert.equal(mails[1].to, "li@example.com");
+});
+
+test("volunteer sign-ups need a name, an email and an interest, and are guarded", () => {
+  const { post, sheets, mails } = load();
+  const bad = post(volunteer({ firstName: "", email: "nope", interests: ["bogus"] }));
+  assert.equal(bad.ok, false);
+  assert.equal(bad.errors.length, 3);
+  assert.equal(sheets.Volunteers, undefined);
+  // Honeypot: looks fine to the bot, saves nothing.
+  assert.equal(post(volunteer({ website: "spam.example" })).ok, true);
+  assert.equal(sheets.Volunteers, undefined);
+  // Formula injection is neutralised and HTML is escaped in the email.
+  post(volunteer({ message: "=HYPERLINK(\"http://x\")", lastName: "<b>Wang</b>" }));
+  assert.equal(sheets.Volunteers.rows[1][13].charAt(0), "'");
+  assert.doesNotMatch(mails[0].htmlBody, /<b>Wang/);
+});
+
+test("a failed volunteer email still saves the sign-up", () => {
+  const { post, sheets } = load({ mailFails: true });
+  const res = post(volunteer());
+  assert.equal(res.ok, true);
+  assert.equal(res.emailSent, false);
+  assert.equal(sheets.Volunteers.rows[1][1], "New (email not sent)");
+});
