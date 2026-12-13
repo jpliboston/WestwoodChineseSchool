@@ -70,6 +70,17 @@ account), the registration is still saved. The family is told so on screen, and 
 The newsletter sign-up boxes on the home page and the Notices page send sign-ups to the
 **Newsletter** tab of the same sheet.
 
+## Volunteer and teacher sign-up
+
+**Volunteer or teach** (`/volunteer/`, linked from the footer, **For families** and **Support**)
+lets parents, students and friends offer to teach, substitute, assist a teacher, or help with
+events, setup and cleanup, the front desk, photos or fundraising, and say when they're free.
+Each sign-up is saved to the **Volunteers** tab of the same sheet (the tab appears with the
+first sign-up). The school gets an email it can reply to directly, and the volunteer gets a
+thank-you copy of what they sent. Change the **Status** column as you follow up. The page's
+wording is in `src/volunteer.njk`; the list of choices is also in `apps-script/Code.gs`
+(`VOLUNTEER_INTERESTS`), so a new choice needs both files changed and the script redeployed.
+
 ## Chinese on the site
 
 Every page title and menu item is in English and Chinese. The home page, **Registration and
