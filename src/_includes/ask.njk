@@ -1,0 +1,21 @@
+{#- "Questions? 问答": searches the answers in src/_data/faq.js, in the visitor's browser.
+    Nothing typed is sent anywhere. Hidden when JavaScript is off. -#}
+<div class="ask" data-faq="{{ '/assets/faq.json' | htmlBaseUrl }}" data-email="{{ site.email }}" data-phone="{{ site.phone }}" data-phone-href="{{ site.phoneHref }}">
+  <button class="ask-toggle" type="button" aria-expanded="false" aria-controls="ask-panel">
+    <span class="ask-toggle-icon" aria-hidden="true">?</span>
+    <span>Questions</span><span lang="zh-Hans">问答</span>
+  </button>
+  <section id="ask-panel" class="ask-panel" aria-labelledby="ask-h" hidden>
+    <div class="ask-head">
+      <h2 id="ask-h">Ask a question <span lang="zh-Hans">有问题？</span></h2>
+      <button class="ask-close" type="button" aria-label="Close questions">×</button>
+    </div>
+    <form class="ask-form" role="search">
+      <label class="visually-hidden" for="ask-q">Type your question in English or Chinese</label>
+      <input id="ask-q" name="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="e.g. How much is tuition? 学费多少？">
+      <button class="btn btn-seal" type="submit">Search<span class="visually-hidden"> 搜索</span></button>
+    </form>
+    <p class="ask-note">Answers come from this website. <span lang="zh-Hans">答案来自本网站。</span></p>
+    <div class="ask-results" aria-live="polite"></div>
+  </section>
+</div>
