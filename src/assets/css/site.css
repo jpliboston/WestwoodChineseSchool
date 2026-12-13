@@ -674,3 +674,11 @@ details.faq > div { padding-bottom: var(--s1); }
   .brand { flex: 1 1 10rem; min-width: 0; }
   .menu-toggle { flex: none; }
 }
+
+/* Calendar months and date types */
+.cal li.cal-month { display: block; border-bottom: 0; padding: var(--s1) 0 0.2rem; }
+.cal li.cal-month h3 { margin: 0; font-size: 1.1rem; }
+.cal .event time, .datelist .event time { color: var(--ink); }
+.cal .event span:first-of-type::before { content: ""; }
+.cal .closed strong { color: var(--seal-deep); font-weight: 600; }
+.cal .makeup { color: var(--ink-soft); }

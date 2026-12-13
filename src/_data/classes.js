@@ -65,7 +65,13 @@ export const language = {
     classes: [
       { id: "ap-chinese", name: "AP Chinese", nameZh: "AP 中文", time: "10:30 – 11:30", fee: 930, who: "High school students", about: ["Prepares students for the <a href=\"https://apcentral.collegeboard.org/courses/ap-chinese-language-and-culture/exam\">AP Chinese Language and Culture exam</a>."] },
       { id: "bilingual-adult", name: "Adult Chinese", nameZh: "成人中文", time: "10:30 – 11:30", fee: 780, who: "Adults learning Mandarin" },
-      { id: "study-corner", name: "Chinese Study Corner", nameZh: "中文学习角", time: "10:30 – 11:30", fee: 540, who: "Students enrolled in a language class" },
+      {
+        id: "study-corner", name: "Chinese Study Corner", nameZh: "中文学习角", time: "10:30 – 11:30", fee: 540,
+        about: [
+          "An extra hour of Chinese in a small group, right after the language class. Students practise reading aloud, review new characters and vocabulary, and work through the week’s homework with a teacher on hand to answer questions.",
+          "A good fit for students who want more practice, need help keeping up with their level, or are getting ready to move up a level.",
+        ],
+      },
     ],
   },
 };
@@ -98,6 +104,12 @@ export const kids = [
   {
     id: "chess", name: "Chess", nameZh: "国际象棋",
     sections: [{ level: "Intermediate", time: "10:30 – 11:30", fee: 540 }, { level: "Beginner", time: "11:30 – 12:30", fee: 540 }],
+    who: "Beginner: no experience needed. Intermediate: students who know the rules and can play a full game.",
+    about: [
+      "<strong>Beginner</strong> starts with how each piece moves, check and checkmate, castling and other special moves, then basic tactics such as forks and pins. Every class ends with practice games.",
+      "<strong>Intermediate</strong> works on opening principles, tactical patterns, planning in the middlegame and common endgames. Students play longer games and go over them afterwards to learn from their mistakes.",
+      "Chess builds concentration, patience and the habit of thinking a few moves ahead.",
+    ],
   },
   {
     id: "chinese-culture", name: "Chinese Culture Exploration Journey", nameZh: "中国文化探索之旅",
@@ -121,6 +133,11 @@ export const kids = [
   },
   {
     id: "math", name: "Singapore Math", nameZh: "新加坡数学",
+    who: "Grades 1–7. Choose the level for the grade your child is entering in September.",
+    about: [
+      "Singapore Math teaches each topic in three steps: first with hands-on objects, then with pictures and bar models, and only then with numbers and symbols. Students learn why a method works, not just the steps, so they can solve word problems they haven’t seen before.",
+      "Each grade follows the Singapore Math sequence for that year, with weekly practice. The class is a good complement to school math, whether your child needs more support or more challenge.",
+    ],
     sections: [
       { level: "Grade 1", time: "10:30 – 11:30", fee: 540 },
       { level: "Grade 2", time: "11:30 – 12:30", fee: 540 },
