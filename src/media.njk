@@ -10,7 +10,7 @@ lede: "Performances going back to 2013, the student newspaper, and articles abou
 
 <section class="block" id="videos" aria-labelledby="videos-h">
   <h2 id="videos-h">Performance videos</h2>
-  <p class="block-intro">Videos open on YouTube. Photo albums are on <a href="{{ site.social.facebookPhotos }}">our Facebook page</a>.</p>
+  <p class="block-intro">Videos open on YouTube. Photo albums are on <a href="{{ site.social.facebookPhotos }}">our Facebook page</a>, and you can follow school life week to week on <a href="{{ site.social.instagram }}">Instagram</a>.</p>
   <div class="videos">
     {%- for v in media.videos %}
     <div class="video">
@@ -57,5 +57,7 @@ lede: "Performances going back to 2013, the student newspaper, and articles abou
     <li><a href="#newspaper">Youth newspaper</a></li>
     <li><a href="#press">In the press</a></li>
   </ul>
+  <h2>Follow us</h2>
+  {% set socialClass = "social-aside" %}{% include "social-links.njk" %}
 </aside>
 </div>

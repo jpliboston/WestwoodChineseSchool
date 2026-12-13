@@ -26,6 +26,12 @@ a, .btn, .site-nav a, .subnav a, .link-btn, .menu-toggle {
   .btn-seal:hover { box-shadow: 0 8px 18px -8px rgba(142, 18, 22, 0.65); }
   .btn:active { transform: translateY(0); box-shadow: none; transition-duration: 0.08s; }
 
+  /* ---------- Social icons: a small lift, like the buttons ---------- */
+
+  .social-footer a:hover, .social-footer a:focus-visible { transform: translateY(-2px); }
+  .social svg { transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1); }
+  .aside .social a:hover svg { transform: scale(1.12); }
+
   /* ---------- Arrow links: the arrow nudges forward ---------- */
 
   .arrow-link::after {
