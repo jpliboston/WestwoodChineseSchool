@@ -57,13 +57,42 @@ still waived, and it warns about two classes at the same time. On submit, the Go
 Script works out the fees again, saves the family to the sheet, gives it an ID such as
 `WCS-2627-0001` and emails the family a confirmation with payment instructions.
 
-Until the script is set up, the Register buttons keep going to the old PHP form, and
-`/register/` works as a fee calculator only. To switch over, follow
-[apps-script/README.md](apps-script/README.md) and paste the web app address into **School
-details and links → Registration system address**.
+**Registration is live.** Since December 2026 the form saves to the school's Google Sheet
+(**WCS Registrations 2026–2027**, in the school's Google account). Setup and redeploy steps
+are in [apps-script/README.md](apps-script/README.md). If the **Registration system address**
+under **School details and links** is ever emptied, the Register buttons go back to the old
+PHP form and `/register/` becomes a fee calculator only.
 
-The newsletter sign-up boxes on the home page and the Notices page appear at the same time.
-Sign-ups go to the **Newsletter** tab of the same sheet.
+If the confirmation email can't be sent (Google allows about 100 script emails a day on a free
+account), the registration is still saved. The family is told so on screen, and the row's
+**Status** in the sheet says **New (email not sent)**, so staff can email them by hand.
+
+The newsletter sign-up boxes on the home page and the Notices page send sign-ups to the
+**Newsletter** tab of the same sheet.
+
+## Chinese on the site
+
+Every page title and menu item is in English and Chinese. The home page, **Registration and
+fees** and **For families** also have a short Chinese summary, and the registration form shows
+Chinese next to every label. Fees, dates and email addresses in the summaries come from the
+same data as the English, so they update on their own. Changing the wording itself is a code
+change (`src/index.njk`, `src/registration.njk`, `src/families.njk`, `src/register.njk`).
+
+This Chinese was translated by Claude and still needs a check by a native speaker. The list of
+places is in [docs/chinese-to-review.md](docs/chinese-to-review.md).
+
+## Social media
+
+The Instagram and Facebook icons in the footer and on **Videos, photos and press** use the
+links under **School details and links → Outside links**. A WeChat groups QR code (scan to add
+the admin, who invites families to the groups) is waiting in pull request 12.
+
+## If a publish fails
+
+Each save starts a publish, which takes two or three minutes (**Actions** tab on GitHub). If
+several saves land at once, the newer ones wait their turn. If one still fails, open it under
+**Actions** and click **Re-run failed jobs**. Nothing on the live site changes until a publish
+succeeds, so a failed one does no harm.
 
 ## Putting the site on westwoodcs.org
 
@@ -84,7 +113,10 @@ To serve it at www.westwoodcs.org instead:
 5. Wait for DNS (minutes to a day), then tick **Enforce HTTPS** in Settings → Pages.
 6. Run the publish workflow again (**Actions → Build and publish → Run workflow**) so the site
    is built for the new address.
-7. In the Apps Script, change the `SITE_URL` property to `https://www.westwoodcs.org`.
+7. In the Apps Script (**Project settings → Script properties**), change `SITE_URL` to
+   `https://www.westwoodcs.org`. The script reads class prices from the live site and
+   puts this address in the confirmation emails, so it should always be the site's current
+   address.
 
 After the switch the old WordPress server no longer serves anything, so:
 
@@ -143,4 +175,11 @@ editor keeps it.
 - Fonts: Source Serif 4 for headings and IBM Plex Sans for text, both hosted with the site.
   Chinese uses the visitor's system fonts.
 - Reading the site needs no JavaScript. Scripts are used only for the mobile menu, the
-  registration form and the newsletter sign-up.
+  registration form, the newsletter sign-up and the animations.
+- Animations (the home page seal "stamping" in, sections fading up while scrolling, small hover
+  effects) live in `src/assets/css/motion.css` and `src/assets/js/motion.js`. Visitors whose
+  phone or computer is set to reduce motion don't see them, and the registration form never
+  animates.
+- On phones, the home page shows the dates and the Register button right after the headline.
+- `sitemap.xml`, `robots.txt` and the school's details for Google (on the home page) all use the
+  **Website address** in School details, so they work fully once the site is on westwoodcs.org.
