@@ -28,6 +28,28 @@ lede: "Classes meet on Sundays from September to June. We follow the Westwood Pu
     </ul>
     <p class="small">{{ calendar.footnote }} Closures are also announced in <a href="/news/">Notices</a> and by email.</p>
 
+    <section class="subscribe" aria-labelledby="sub-h">
+      <h2 id="sub-h">Add to your calendar <span class="zh" lang="zh-Hans">添加到您的日历</span></h2>
+      <p>Subscribe once and every no-school Sunday and school event shows up in your phone’s calendar. If a date changes, your calendar updates on its own.</p>
+      {#- Chinese translated by Claude; please have a native speaker check it (docs/chinese-to-review.md). #}
+      <p lang="zh-Hans">订阅一次，所有停课日和学校活动就会自动出现在您的手机日历里。日期有变动时也会自动更新。</p>
+      <p class="actions">
+        <a class="btn" data-cal="google" href="https://calendar.google.com/calendar/render?cid={{ ('webcal://' + (site.url | replace('https://', '')) + '/calendar/wcs.ics') | urlencode }}">Google Calendar</a>
+        <a class="btn" data-cal="webcal" href="{{ site.url | replace('https://', 'webcal://') }}/calendar/wcs.ics">iPhone, iPad or Mac</a>
+        <a class="btn" data-cal="file" href="/calendar/wcs.ics" download>Download (Outlook and others)</a>
+      </p>
+      <p class="small">On a computer, Google Calendar opens and asks you to confirm. On an iPhone, tap the button and choose Subscribe.</p>
+    </section>
+    <script>
+      // Point the subscribe links at wherever this site is being served from.
+      (function () {
+        var ics = new URL(document.querySelector('[data-cal="file"]').getAttribute("href"), location.href).href;
+        var webcal = ics.replace(/^https?:/, "webcal:");
+        document.querySelector('[data-cal="webcal"]').href = webcal;
+        document.querySelector('[data-cal="google"]').href = "https://calendar.google.com/calendar/render?cid=" + encodeURIComponent(webcal);
+      })();
+    </script>
+
     {%- if calendar.fullCalendarImage %}
     <h2>Printable calendar</h2>
     <p><a href="{{ calendar.fullCalendarImage }}"><img src="{{ calendar.fullCalendarImage }}" alt="WCS {{ calendar.year }} calendar" loading="lazy"></a></p>

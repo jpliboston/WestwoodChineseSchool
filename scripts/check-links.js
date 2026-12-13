@@ -32,7 +32,7 @@ let bad = 0;
 for (const f of files) {
   const html = readFileSync(f, "utf8");
   for (const [, url] of html.matchAll(/\s(?:href|src)="([^"]+)"/g)) {
-    if (/^(https?:|mailto:|tel:|data:)/.test(url)) continue;
+    if (/^(https?:|mailto:|tel:|data:|webcal:)/.test(url)) continue;
     let file, hash;
     if (url.startsWith("#")) { file = f; hash = url.slice(1); }
     else { file = target(url); hash = url.split("#")[1]; }

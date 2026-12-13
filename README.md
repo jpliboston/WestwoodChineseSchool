@@ -46,6 +46,8 @@ Things to be careful with:
   registered; add a new class instead.
 - When a new school year starts, update **Classes and fees** (school year, fee deadline), the
   **School calendar** and **School details** (school year) together.
+- The **School calendar** dates also feed `/calendar/wcs.ics`, which families can subscribe
+  to from the Calendar page. Their phone calendars pick up changes within a day.
 
 ## Online registration
 

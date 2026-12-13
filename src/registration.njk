@@ -9,6 +9,21 @@ description: How to register for Westwood Chinese School, the full 2026–2027 c
 <div class="with-aside">
 <div>
 
+{#- Chinese translated by Claude; please have a native speaker check it (docs/chinese-to-review.md). #}
+<section class="zh-summary" lang="zh-Hans" aria-labelledby="zh-h">
+  <h2 id="zh-h">中文摘要</h2>
+  <ul>
+    <li><strong>注册：</strong>全家填写一张<a href="{{ registerUrl }}">网上注册表</a>，系统会自动算出学费、各项费用和折扣。</li>
+    <li><strong>学费和注册费</strong>付给 WCS：Zelle <code>westwoodcs.pay@gmail.com</code>（首选）、Venmo <code>@westwoodcs</code>，或支票（抬头写 WCS）。</li>
+    <li><strong>家长值班费</strong>（每个家庭 {{ classes.fees.parentDuty | money }}）单独付给 WCS PTO：Zelle <code>westwoodcs.pto@gmail.com</code>，或另开一张支票（抬头写 WCS PTO）。</li>
+    <li>付款时请注明学生姓名和所报课程。</li>
+    <li>在 {{ classes.fees.earlyDeadline | longDate }} 之前付清学费和值班费，可免 {{ classes.fees.registration | money }} 注册费。</li>
+    <li><strong>多子女优惠：</strong>第三个孩子学费减免 {{ classes.fees.thirdStudentDiscount }}%，第四个及以上减免 {{ classes.fees.fourthStudentDiscount }}%。</li>
+    <li><strong>退费：</strong>第 2 周结束前退全款，第 3 周退 90%，第 4 周退 70%，之后不退。注册费不退。</li>
+    <li>课本费在第一天上课时交给老师。调课、退课请发邮件至 <a href="mailto:{{ site.registrarEmail }}">{{ site.registrarEmail }}</a>。</li>
+  </ul>
+</section>
+
 <section class="block" id="register" aria-labelledby="register-h">
   <h2 id="register-h">How to register</h2>
   <ol class="prose">
