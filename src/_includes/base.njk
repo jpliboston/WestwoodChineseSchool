@@ -48,6 +48,7 @@
   <script>document.documentElement.classList.add("js")</script>
   <script src="{{ '/assets/js/site.js' }}" defer></script>
   <script src="{{ '/assets/js/motion.js' }}" defer></script>
+  <script type="module" src="{{ '/assets/js/faq.js' }}"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -143,5 +144,6 @@
       <p>© {{ year }} Westwood Chinese School</p>
     </div>
   </footer>
+  {% include "ask.njk" %}
 </body>
 </html>

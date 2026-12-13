@@ -81,6 +81,19 @@ thank-you copy of what they sent. Change the **Status** column as you follow up.
 wording is in `src/volunteer.njk`; the list of choices is also in `apps-script/Code.gs`
 (`VOLUNTEER_INTERESTS`), so a new choice needs both files changed and the script redeployed.
 
+## Questions helper (问答)
+
+Every page has a red **Questions 问答** button in the bottom corner. Parents type a question in
+English or Chinese and see matching answers from `src/_data/faq.js`, with a link to the page
+that has the details. It runs entirely in the visitor's browser: it is free, needs no account,
+and nothing typed is sent or saved anywhere. It isn't AI, so it only knows the questions in that
+file; anything else gets the school email and phone number.
+
+To add or change a question, edit `src/_data/faq.js` (each entry has the question, the answer,
+the Chinese for both, and extra words people might type). Fees and dates there come from
+`classes.json` and `calendar.json`, so they update by themselves. `npm test` checks that common
+questions still find the right answer (`tests/faq.test.js`).
+
 ## Chinese on the site
 
 Every page title and menu item is in English and Chinese. The home page, **Registration and
