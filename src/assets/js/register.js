@@ -54,7 +54,7 @@
   function renumber() {
     var items = list.querySelectorAll(".student");
     items.forEach(function (el, i) {
-      el.querySelector(".student-title").textContent = "Student " + (i + 1);
+      el.querySelector(".student-title").innerHTML = "Student " + (i + 1) + ' <span class="zh" lang="zh-Hans">学生 ' + (i + 1) + "</span>";
       el.querySelector(".remove-student").hidden = items.length === 1;
     });
     addBtn.hidden = items.length >= MAX_STUDENTS;
@@ -95,18 +95,18 @@
       html += "</ul></div>";
     });
     if (!html) {
-      target.innerHTML = '<p class="muted">Choose classes to see your total.</p>';
+      target.innerHTML = '<p class="muted">Choose classes to see your total. <span class="zh" lang="zh-Hans">选好课程后显示费用。</span></p>';
       return;
     }
     var row = function (label, value, cls) {
       return '<li' + (cls ? ' class="' + cls + '"' : "") + "><span>" + label + "</span><span>" + value + "</span></li>";
     };
     html += '<ul class="sum-totals">' +
-      row("Tuition", money(q.tuition)) +
+      row("Tuition <span class=\"zh\" lang=\"zh-Hans\">学费</span>", money(q.tuition)) +
       (q.discount ? row("Family discount", "−" + money(q.discount)) : "") +
       row("Parent duty fee" + (q.parentDuty ? "" : " <span class=\"muted\">(adult classes only)</span>"), money(q.parentDuty)) +
       row("Registration fee" + (q.registrationFeeWaivable ? ' <span class="muted">(waived if paid by ' + longDate(catalog.fees.earlyDeadline) + ")</span>" : ""), money(q.registrationFee)) +
-      row("Total due to WCS", money(q.total), "sum-grand") +
+      row("Total due to WCS <span class=\"zh\" lang=\"zh-Hans\">应付 WCS 总额</span>", money(q.total), "sum-grand") +
       (q.payTeacher ? row("Chinese dance, paid to the dance teacher", money(q.payTeacher)) : "") +
       "</ul>";
     target.innerHTML = html;
@@ -153,7 +153,7 @@
 
   function showErrors(messages) {
     if (!messages.length) { errorsBox.hidden = true; errorsBox.innerHTML = ""; return; }
-    errorsBox.innerHTML = "<p><strong>Please fix the following:</strong></p><ul>" +
+    errorsBox.innerHTML = "<p><strong>Please fix the following: <span lang=\"zh-Hans\">请修改以下内容：</span></strong></p><ul>" +
       messages.map(function (m) { return "<li>" + esc(m) + "</li>"; }).join("") + "</ul>";
     errorsBox.hidden = false;
     errorsBox.setAttribute("tabindex", "-1");
@@ -171,8 +171,8 @@
         if (!firstInvalid) firstInvalid = el;
       }
     });
-    if (firstInvalid) messages.push("Some required fields are empty or invalid. They’re outlined in red.");
-    if (!form.elements.agree.checked) messages.push("Please tick the box to agree to the waiver.");
+    if (firstInvalid) messages.push("Some required fields are empty or invalid. They’re outlined in red. 有必填项未填或格式不对，已用红框标出。");
+    if (!form.elements.agree.checked) messages.push("Please tick the box to agree to the waiver. 请勾选同意免责声明。");
     return messages.concat(q.problems);
   }
 
@@ -213,13 +213,13 @@
     };
 
     submitBtn.disabled = true;
-    submitBtn.textContent = "Sending…";
+    submitBtn.textContent = "Sending… 提交中…";
     // text/plain keeps this a "simple" request, which Google Apps Script accepts cross-origin.
     fetch(endpoint, { method: "POST", body: JSON.stringify(payload), headers: { "Content-Type": "text/plain;charset=utf-8" } })
       .then(function (r) { return r.json(); })
       .then(function (res) {
         if (!res.ok) {
-          showErrors(res.errors || [res.error || "Your registration couldn’t be saved. Please try again."]);
+          showErrors(res.errors || [res.error || "Your registration couldn’t be saved. Please try again. 注册未能保存，请重试。"]);
           return;
         }
         try { localStorage.removeItem(DRAFT_KEY); } catch (err) { /* ignore */ }
@@ -237,11 +237,11 @@
         window.scrollTo(0, 0);
       })
       .catch(function () {
-        showErrors(["We couldn’t reach the registration system. Check your internet connection and try again. Your answers are saved in this browser."]);
+        showErrors(["We couldn’t reach the registration system. Check your internet connection and try again. Your answers are saved in this browser. 无法连接注册系统，请检查网络后重试。您填写的内容已保存在此浏览器中。"]);
       })
       .then(function () {
         submitBtn.disabled = false;
-        submitBtn.textContent = "Submit registration";
+        submitBtn.innerHTML = 'Submit registration <span class="zh" lang="zh-Hans">提交注册</span>';
       });
   });
 

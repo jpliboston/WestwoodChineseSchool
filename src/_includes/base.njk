@@ -20,6 +20,31 @@
   <link rel="stylesheet" href="{{ '/assets/css/site.css' }}">
   <link rel="stylesheet" href="{{ '/assets/css/motion.css' }}">
   <link rel="alternate" type="application/atom+xml" title="WCS news" href="{{ '/news/feed.xml' }}">
+  {%- if page.url == "/" %}
+  {#- Tells Google the school's name, address and contact details, for search results and Maps. #}
+  <script type="application/ld+json">{{ {
+    "@context": "https://schema.org",
+    "@type": "School",
+    "name": site.name,
+    "alternateName": [site.nameZh, site.short],
+    "url": site.url + "/",
+    "logo": site.url + "/assets/img/logo-240.png",
+    "image": site.url + "/assets/img/group-stairs.jpg",
+    "description": site.description,
+    "email": site.email,
+    "telephone": site.phone,
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": site.location.street,
+      "addressLocality": "Westwood",
+      "addressRegion": "MA",
+      "postalCode": "02090",
+      "addressCountry": "US"
+    },
+    "location": { "@type": "Place", "name": site.location.building, "hasMap": site.location.mapUrl },
+    "sameAs": [site.social.instagram, site.social.facebook]
+  } | dump | safe }}</script>
+  {%- endif %}
   <script>document.documentElement.classList.add("js")</script>
   <script src="{{ '/assets/js/site.js' }}" defer></script>
   <script src="{{ '/assets/js/motion.js' }}" defer></script>
