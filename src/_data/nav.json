@@ -1,0 +1,10 @@
+[
+  { "label": "About", "zh": "关于", "url": "/about/" },
+  { "label": "Classes", "zh": "课程", "url": "/classes/" },
+  { "label": "Registration", "zh": "注册缴费", "url": "/registration/" },
+  { "label": "Calendar", "zh": "校历", "url": "/calendar/" },
+  { "label": "News", "zh": "通知", "url": "/news/" },
+  { "label": "Families", "zh": "家长须知", "url": "/families/" },
+  { "label": "Support", "zh": "支持", "url": "/support/" },
+  { "label": "Contact", "zh": "联系", "url": "/contact/" }
+]

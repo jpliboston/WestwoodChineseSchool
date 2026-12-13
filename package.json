@@ -1,0 +1,14 @@
+{
+  "name": "westwood-chinese-school",
+  "private": true,
+  "description": "Website for Westwood Chinese School",
+  "type": "module",
+  "scripts": {
+    "start": "eleventy --serve",
+    "build": "eleventy",
+    "check": "eleventy && node scripts/check-links.js"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "^3.1.8"
+  }
+}

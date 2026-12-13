@@ -1,0 +1,18 @@
+---
+layout: page.njk
+title: Notices
+titleZh: 学校通知
+permalink: /news/
+lede: "School closures, events and registration updates. Most notices are posted in both Chinese and English."
+---
+<ul class="newslist" style="max-width: 46rem">
+  {%- for post in collections.news %}
+  <li>
+    <time datetime="{{ post.date | isoDate }}">{{ post.date | longDate }}</time>
+    <h3><a href="{{ post.url }}">{{ post.data.title }}</a></h3>
+    {% if post.data.titleZh %}<p class="zh" lang="zh-Hans">{{ post.data.titleZh }}</p>{% endif %}
+    <p class="small">{{ post.content | excerpt(170) }}</p>
+  </li>
+  {%- endfor %}
+</ul>
+<p style="margin-top: var(--s2)" class="small">Older notices from before 2026 are on the <a href="https://www.westwoodcs.org/school/newsletters/">previous website’s archive</a>. Follow new notices with the <a href="{{ '/news/feed.xml' }}">RSS feed</a>.</p>

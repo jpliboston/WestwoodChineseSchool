@@ -1,0 +1,32 @@
+# Westwood Chinese School: Apache settings for the new static site.
+# Upload this file together with the rest of the _site folder.
+
+ErrorDocument 404 /404.html
+
+# Old WordPress addresses -> new pages, so existing links and bookmarks keep working.
+RedirectMatch 301 ^/wp/(.*)$ /$1
+Redirect 301 /welcome/ /about/#principal
+Redirect 301 /about-wcs/faq /families/#faq
+Redirect 301 /about-wcs /about/
+Redirect 301 /classes/language-courses /classes/
+Redirect 301 /classes/extracurricular-for-kids /classes/enrichment/
+Redirect 301 /classes/extracurricular-for-adults /classes/adults/
+Redirect 301 /new-classes /classes/enrichment/
+Redirect 301 /classroom-assignment /families/#first-day
+Redirect 301 /forms /families/#forms
+Redirect 301 /student-tutor-availability-form /families/#forms
+Redirect 301 /registration-change /registration/#register
+Redirect 301 /class-registration/tuition /registration/#pay
+Redirect 301 /class-registration /registration/
+Redirect 301 /news-paper /media/#newspaper
+Redirect 301 /videos /media/#videos
+Redirect 301 /photos-2 /media/#videos
+Redirect 301 /media-reports /media/#press
+Redirect 301 /pto /support/#pto
+Redirect 301 /donating /support/
+Redirect 301 /contact-wcs /contact/
+Redirect 301 /school/newsletters /news/
+Redirect 301 /feed /news/feed.xml
+
+# The registration system in /cgi-bin/ and old uploads in /wp-content/uploads/
+# and /Media/ are not part of this site and must stay on the server.

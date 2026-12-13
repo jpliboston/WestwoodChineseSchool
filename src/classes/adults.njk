@@ -1,0 +1,30 @@
+---
+layout: page.njk
+title: Classes for adults
+titleZh: 成人课程
+permalink: /classes/adults/
+lede: "Adults can take a class of their own while their children are in class. Adult classes run between 9:15 and 12:30."
+description: Adult Chinese, yoga and Zumba, Latin dance, ping pong and watercolor classes for adults at Westwood Chinese School on Sunday mornings.
+---
+{% from "class-macros.njk" import classItem %}
+{% include "classes-subnav.njk" %}
+
+<ul class="class-list">
+  {%- for c in classes.adults %}
+  {%- if c.ref %}
+  <li class="class-item">
+    <div>
+      <h3>{{ c.name }} <span class="zh-inline" lang="zh-Hans">{{ c.nameZh }}</span></h3>
+      <p>Open to adults. {% if c.ref == "bilingual-adult" %}<a href="{{ '/classes/#bilingual-adult' }}">Details with the language classes</a>{% else %}<a href="{{ ('/classes/enrichment/#' + c.ref) }}">Class details</a>{% endif %}</p>
+    </div>
+    <div>
+      <ul class="slots">{% for s in c.sections %}<li><span>{{ s.time }}</span><span class="fee">{{ s.fee | money }}</span></li>{% endfor %}</ul>
+    </div>
+  </li>
+  {%- else %}
+  {{ classItem(c) }}
+  {%- endif %}
+  {%- endfor %}
+</ul>
+
+<p style="margin-top: var(--s2)">The $50 parent duty fee can be waived for families taking only adult classes. Email <a href="mailto:{{ site.paymentsEmail }}">{{ site.paymentsEmail }}</a> to arrange it.</p>

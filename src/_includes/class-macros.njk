@@ -1,0 +1,21 @@
+{%- macro slots(sections) -%}
+<ul class="slots">
+  {%- for s in sections %}
+  <li><span>{% if s.level %}<span class="lvl">{{ s.level }}</span>{% endif %}{{ s.time }}</span><span class="fee">{{ s.fee | money }}</span></li>
+  {%- endfor %}
+</ul>
+{%- endmacro -%}
+
+{%- macro classItem(c) -%}
+<li class="class-item" id="{{ c.id }}">
+  <div>
+    <h3>{{ c.name }}{% if c.nameZh %} <span class="zh-inline" lang="zh-Hans">{{ c.nameZh }}</span>{% endif %}</h3>
+    {% if c.who %}<p class="who">{{ c.who }}</p>{% endif %}
+    {% if c.teacher %}<p class="teacher">Taught by {{ c.teacher }}</p>{% endif %}
+    {% if c.about %}<div class="about">{% for p in c.about %}<p>{{ p | safe }}</p>{% endfor %}</div>{% endif %}
+    {% if c.bring %}<p><strong>Bring:</strong> {{ c.bring | join(", ") }}.</p>{% endif %}
+    {% if c.note %}<p class="small">{{ c.note }}</p>{% endif %}
+  </div>
+  <div>{{ slots(c.sections) }}</div>
+</li>
+{%- endmacro -%}

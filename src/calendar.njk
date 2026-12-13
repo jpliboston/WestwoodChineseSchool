@@ -1,0 +1,45 @@
+---
+layout: page.njk
+title: Calendar
+titleZh: 校历
+permalink: /calendar/
+lede: "Classes meet on Sundays from September to June. We follow the Westwood Public Schools building schedule, so we close when Westwood High School is closed."
+---
+<div class="with-aside">
+  <div>
+    <h2>{{ calendar.year }} key dates</h2>
+    <ul class="cal">
+      {%- set upcomingDates = calendar.dates | upcoming %}
+      {%- for d in calendar.dates %}
+      {%- set isPast = not (upcomingDates | byDate(d.date)) %}
+      <li class="{{ d.type }}{% if isPast %} past{% endif %}">
+        <time datetime="{{ d.date }}">{{ d.date | shortDate }}, {{ d.date | isoDate | truncate(4, true, "") }}</time>
+        <span>{{ d.label }} <span class="tag" lang="zh-Hans">{{ d.labelZh }}</span>{% if isPast %} <span class="tag">(passed)</span>{% endif %}</span>
+      </li>
+      {%- endfor %}
+    </ul>
+
+    {%- if calendar.fullCalendarImage %}
+    <h2>Full calendar</h2>
+    <p><a href="{{ calendar.fullCalendarImage }}"><img src="{{ calendar.fullCalendarImage }}" alt="WCS {{ calendar.year }} calendar" loading="lazy"></a></p>
+    {%- else %}
+    <div class="note">
+      <p>The full {{ calendar.year }} calendar, with every holiday and no-school Sunday, will be posted here. Until then, closures are announced in <a href="{{ '/news/' }}">Notices</a> and by email.</p>
+    </div>
+    {%- endif %}
+  </div>
+  <aside class="aside" aria-label="Regular schedule">
+    <h2>Every Sunday</h2>
+    <ul>
+      <li>9:00 – 10:30 · Language</li>
+      <li>10:30 – 11:30 · Period 1</li>
+      <li>11:30 – 12:30 · Period 2</li>
+    </ul>
+    <h2>Yearly events</h2>
+    <ul>
+      <li>Spring Festival celebration (Jan/Feb)</li>
+      <li>Annual Performance (May)</li>
+      <li>End-of-year potluck and Open House (June)</li>
+    </ul>
+  </aside>
+</div>

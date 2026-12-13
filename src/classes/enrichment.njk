@@ -1,0 +1,31 @@
+---
+layout: page.njk
+title: Enrichment classes for children
+titleZh: 儿童兴趣班
+permalink: /classes/enrichment/
+lede: "One-hour classes at 10:30 and 11:30, after the language class, plus Chinese dance on Sunday afternoons."
+description: Math competition, Singapore Math, coding, biology, chess, art, recitation, martial arts, Chinese yo-yo and Chinese dance classes for children at Westwood Chinese School.
+---
+{% from "class-macros.njk" import classItem, slots %}
+{% include "classes-subnav.njk" %}
+
+<div class="with-aside">
+  <div>
+    <ul class="class-list">
+      {%- for c in classes.kids %}
+      {{ classItem(c) }}
+      {%- endfor %}
+      {{ classItem(classes.dance) }}
+    </ul>
+    <div class="note" style="margin-top: var(--s2)">
+      <p>Chinese dance tuition is paid directly to the dance teacher. All other tuition is paid to the school. Classes below minimum enrollment may be combined or cancelled, with a full refund.</p>
+    </div>
+  </div>
+  <aside class="aside" aria-label="Classes on this page">
+    <h2>On this page</h2>
+    <ul>
+      {%- for c in classes.kids %}<li><a href="#{{ c.id }}">{{ c.name }}</a></li>{% endfor %}
+      <li><a href="#{{ classes.dance.id }}">{{ classes.dance.name }}</a></li>
+    </ul>
+  </aside>
+</div>
