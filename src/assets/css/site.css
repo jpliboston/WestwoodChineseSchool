@@ -645,6 +645,22 @@ details.faq > div { padding-bottom: var(--s1); }
 .aside .social svg { color: var(--seal); }
 .aside .social a:hover .social-label { text-decoration: underline; text-decoration-color: var(--seal); }
 .aside .social a:hover { text-decoration: none; }
+/* WeChat groups (admin QR code) */
+.wechat { display: flex; gap: var(--s0); align-items: flex-start; margin: 0 0 var(--s1); }
+.wechat p { margin: 0; }
+.wechat a.wechat-qr { flex: none; display: block; background: #fff; border-radius: 6px; padding: 4px; line-height: 0; }
+.wechat .wechat-qr img { display: block; width: 96px; height: 96px; margin: 0; padding: 0; border-radius: 0; background: none; }
+.wechat-h { font-weight: 600; }
+.wechat-h span { display: block; font-weight: 400; }
+.wechat-note, .wechat-phone { font-size: 0.88rem; }
+.wechat-phone { display: none; margin-top: 0.3rem !important; }
+.wechat-footer .wechat-h { color: #fff; }
+.wechat-footer .wechat-note, .wechat-footer .wechat-phone { color: #bfb6aa; }
+.wechat-aside { flex-direction: column; margin-bottom: var(--s2); }
+.wechat-aside .wechat-qr { border: 1px solid var(--rule); }
+.wechat.wechat-aside .wechat-qr img { width: 132px; height: 132px; }
+.wechat-aside .wechat-note, .wechat-aside .wechat-phone { color: var(--ink-soft); }
+@media (hover: none) and (pointer: coarse) { .wechat-phone { display: block; } }
 .footer-base { border-top: 1px solid #3b3633; padding-block: var(--s1); color: #a89f94; font-size: 0.88rem; }
 .footer-base p { margin: 0; }
 
