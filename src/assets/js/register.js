@@ -226,6 +226,10 @@
         var done = document.getElementById("reg-done");
         document.getElementById("done-id").textContent = res.id;
         document.getElementById("done-email").textContent = payload.family.g1Email;
+        if (res.emailSent === false) {
+          document.getElementById("done-mail-ok").hidden = true;
+          document.getElementById("done-mail-failed").hidden = false;
+        }
         renderQuote(res.quote || q, document.getElementById("done-summary"));
         form.hidden = true;
         done.hidden = false;

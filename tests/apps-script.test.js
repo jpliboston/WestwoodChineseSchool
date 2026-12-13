@@ -8,7 +8,7 @@ import vm from "node:vm";
 
 const catalogText = readFileSync("_site/assets/registration-data.json", "utf8");
 
-function load({ today = "2026-12-13" } = {}) {
+function load({ today = "2026-12-13", mailFails = false } = {}) {
   const sheets = {};
   const mails = [];
   const props = {};
@@ -24,7 +24,12 @@ function load({ today = "2026-12-13" } = {}) {
     CacheService: { getScriptCache: () => ({ get: () => null, put() {} }) },
     UrlFetchApp: { fetch: () => ({ getResponseCode: () => 200, getContentText: () => catalogText }) },
     Utilities: { formatDate: () => today },
-    MailApp: { sendEmail: (m) => mails.push(m) },
+    MailApp: {
+      sendEmail: (m) => {
+        if (mailFails) throw new Error("Service invoked too many times for one day: email.");
+        mails.push(m);
+      },
+    },
     ContentService: {
       MimeType: { JSON: "json" },
       createTextOutput: (t) => ({ setMimeType: () => ({ text: t }) }),
@@ -40,6 +45,8 @@ function load({ today = "2026-12-13" } = {}) {
             setFrozenRows() {},
             getRange: (r, c, nr) => ({
               setFontWeight() {},
+              getValue: () => rows[r - 1][c - 1],
+              setValue: (v) => { rows[r - 1][c - 1] = v; },
               getValues: () => rows.slice(r - 1, r - 1 + nr).map((row) => [row[c - 1]]),
             }),
             getLastRow: () => rows.length,
@@ -179,4 +186,14 @@ test("mid-year registrations are told tuition will be prorated", () => {
 
 test("Fees.gs is an exact copy of the site's fees.js", () => {
   assert.equal(readFileSync("apps-script/Fees.gs", "utf8"), readFileSync("src/assets/js/fees.js", "utf8"));
+});
+
+test("a failed confirmation email still saves the registration and reports success", () => {
+  const { post, sheets, mails } = load({ mailFails: true });
+  const res = post(valid([kid("Amy")]));
+  assert.equal(res.ok, true, JSON.stringify(res));
+  assert.equal(res.emailSent, false);
+  assert.equal(mails.length, 0);
+  assert.equal(sheets.Registrations.rows.length, 2);
+  assert.equal(sheets.Registrations.rows[1][3], "New (email not sent)");
 });

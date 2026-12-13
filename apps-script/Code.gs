@@ -166,11 +166,12 @@ function register_(data) {
 
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
-  var id;
+  var id, familyRow;
   try {
     id = nextId_(catalog.schoolYear);
     var now = new Date();
-    sheet_(SHEETS.families).appendRow([
+    var families = sheet_(SHEETS.families);
+    families.appendRow([
       now, id, catalog.schoolYear, "New",
       yes_(g.newFamily), yes_(g.newAddress), yes_(g.staff), yes_(g.parentRep),
       g1.zh, g1.first, g1.last, g1.email, g2.zh, g2.first, g2.last, g2.email,
@@ -178,6 +179,7 @@ function register_(data) {
       students.length, q.tuition, q.discount, q.parentDuty, q.registrationFee,
       q.total, q.payTeacher, yes_(data.noPhotos), clean_(data.signature, 120), clean_(data.notes, 1000),
     ]);
+    familyRow = families.getLastRow();
     var sheet = sheet_(SHEETS.students);
     for (var k = 0; k < students.length; k++) {
       var t = students[k];
@@ -192,8 +194,21 @@ function register_(data) {
     lock.releaseLock();
   }
 
-  sendEmails_(id, g1, g2, students, q, catalog, catalog.firstDay && today > catalog.firstDay);
-  return { ok: true, id: id, quote: q };
+  // The registration is already saved, so a failed email (for example the
+  // daily sending limit) must not show the family an error: they would
+  // submit again and create a duplicate. Flag the row for staff instead.
+  var emailSent = true;
+  try {
+    sendEmails_(id, g1, g2, students, q, catalog, catalog.firstDay && today > catalog.firstDay);
+  } catch (err) {
+    emailSent = false;
+    console.error("Confirmation email for " + id + " not sent: " + (err && err.message ? err.message : err));
+    try {
+      var cell = sheet_(SHEETS.families).getRange(familyRow, 4);
+      if (sheet_(SHEETS.families).getRange(familyRow, 2).getValue() === id) cell.setValue("New (email not sent)");
+    } catch (e2) { /* the row is saved either way */ }
+  }
+  return { ok: true, id: id, quote: q, emailSent: emailSent };
 }
 
 // Loads the current classes and fees from the website (cached for 10 minutes).

@@ -91,3 +91,10 @@ environment (`tests/apps-script.test.js`).
   column; ask them to check spam, or forward them the details.
 - **“I need to change a class.”** Edit the Students row and email them the new
   total; the sheet is the record.
+
+## If confirmation emails stop sending
+
+Google limits how many emails a script can send each day. If the limit is
+reached, registrations are still saved and the family is told on screen that
+their registration went through but the email couldn't be sent. Those rows
+show **New (email not sent)** in the Status column, so staff can follow up.
