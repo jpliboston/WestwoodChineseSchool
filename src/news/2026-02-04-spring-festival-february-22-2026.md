@@ -1,7 +1,6 @@
 ---
 title: "Spring Festival celebration on February 22"
 titleZh: "春节联欢 2月22日"
-permalink: "/news/spring-festival-february-22-2026/"
 date: 2026-02-04
 ---
 

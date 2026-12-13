@@ -1,0 +1,93 @@
+{
+  "_comment": "Old WordPress page addresses and where they now go. Each one also works with /wp/ in front. Used for .htaccess (Apache hosting) and for redirect pages (GitHub Pages and other hosts).",
+  "pages": [
+    {
+      "from": "/welcome/",
+      "to": "/about/#principal"
+    },
+    {
+      "from": "/about-wcs/faq/",
+      "to": "/families/#faq"
+    },
+    {
+      "from": "/about-wcs/",
+      "to": "/about/"
+    },
+    {
+      "from": "/classes/language-courses/",
+      "to": "/classes/"
+    },
+    {
+      "from": "/classes/extracurricular-for-kids/",
+      "to": "/classes/enrichment/"
+    },
+    {
+      "from": "/classes/extracurricular-for-adults/",
+      "to": "/classes/adults/"
+    },
+    {
+      "from": "/new-classes/",
+      "to": "/classes/enrichment/"
+    },
+    {
+      "from": "/classroom-assignment/",
+      "to": "/families/#first-day"
+    },
+    {
+      "from": "/forms/",
+      "to": "/families/#forms"
+    },
+    {
+      "from": "/student-tutor-availability-form/",
+      "to": "/families/#forms"
+    },
+    {
+      "from": "/registration-change/",
+      "to": "/registration/#register"
+    },
+    {
+      "from": "/class-registration/tuition/",
+      "to": "/registration/#pay"
+    },
+    {
+      "from": "/class-registration/",
+      "to": "/registration/"
+    },
+    {
+      "from": "/news-paper/",
+      "to": "/media/#newspaper"
+    },
+    {
+      "from": "/videos/",
+      "to": "/media/#videos"
+    },
+    {
+      "from": "/photos-2/",
+      "to": "/media/#videos"
+    },
+    {
+      "from": "/media-reports/",
+      "to": "/media/#press"
+    },
+    {
+      "from": "/pto/",
+      "to": "/support/#pto"
+    },
+    {
+      "from": "/donating/",
+      "to": "/support/"
+    },
+    {
+      "from": "/contact-wcs/",
+      "to": "/contact/"
+    },
+    {
+      "from": "/school/newsletters/",
+      "to": "/news/"
+    },
+    {
+      "from": "/feed/",
+      "to": "/news/feed.xml"
+    }
+  ]
+}

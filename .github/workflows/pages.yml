@@ -1,6 +1,9 @@
-# Builds the site and publishes a preview to GitHub Pages.
+# Builds the site and publishes it with GitHub Pages.
 # One-time setup: Settings → Pages → Source: "GitHub Actions".
-name: Build and publish preview
+# With a custom domain (Settings → Pages → Custom domain) the site is served
+# from the root; without one it is served from /<repo-name>/. The build
+# picks the right one by itself.
+name: Build and publish
 
 on:
   push:
@@ -29,10 +32,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Build (served from /<repo-name>/ on GitHub Pages)
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: Build and check
         run: npm run check
         env:
-          PATH_PREFIX: /${{ github.event.repository.name }}/
+          PATH_PREFIX: ${{ steps.pages.outputs.base_path }}/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

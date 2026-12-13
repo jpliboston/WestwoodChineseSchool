@@ -1,7 +1,6 @@
 ---
 title: "Happy Thanksgiving from WCS"
 titleZh: "Westwood 中文学校祝您感恩节快乐"
-permalink: "/news/happy-thanksgiving-2026/"
 date: 2026-11-25
 ---
 

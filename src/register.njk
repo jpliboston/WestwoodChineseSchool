@@ -1,0 +1,164 @@
+---
+layout: page.njk
+title: Register for 2026–2027
+titleZh: 网上注册
+permalink: /register/
+lede: "One form for the whole family. Your total updates as you choose classes, and you’ll get a confirmation email with payment instructions."
+description: Register your family for Westwood Chinese School classes online.
+---
+
+{%- if not site.registrationEndpoint %}
+<div class="note">
+  <p><strong>Online registration on this page isn’t switched on yet.</strong> Please register with the <a href="{{ site.oldRegistrationUrl }}">current registration form</a>. You can still use this page to work out your fees.</p>
+</div>
+{%- endif %}
+
+<noscript>
+  <div class="note"><p>This form needs JavaScript. If you can’t turn it on, email <a href="mailto:{{ site.email }}">{{ site.email }}</a> and we’ll register you.</p></div>
+</noscript>
+
+<form id="reg-form" class="reg" novalidate data-endpoint="{{ site.registrationEndpoint }}">
+  <div class="reg-main">
+
+    <fieldset class="reg-section">
+      <legend><span class="step">1</span> Your family</legend>
+
+      <div class="checks">
+        <label><input type="checkbox" name="newFamily"> We are new to WCS</label>
+        <label><input type="checkbox" name="newAddress"> Our address has changed</label>
+        <label><input type="checkbox" name="staff"> A parent is WCS staff or a teacher</label>
+        <label><input type="checkbox" name="parentRep"> A parent is a class parent representative</label>
+      </div>
+
+      <h3>Parent or guardian 1 <span class="req-note">(required)</span></h3>
+      <div class="grid-4">
+        <label>English first name <input name="g1First" required autocomplete="given-name"></label>
+        <label>English last name <input name="g1Last" required autocomplete="family-name"></label>
+        <label>Chinese name <span class="opt">optional</span> <input name="g1Chinese" lang="zh-Hans"></label>
+        <label>Email <input name="g1Email" type="email" required autocomplete="email"></label>
+      </div>
+
+      <h3>Parent or guardian 2 <span class="opt">optional</span></h3>
+      <div class="grid-4">
+        <label>English first name <input name="g2First"></label>
+        <label>English last name <input name="g2Last"></label>
+        <label>Chinese name <input name="g2Chinese" lang="zh-Hans"></label>
+        <label>Email <input name="g2Email" type="email"></label>
+      </div>
+
+      <h3>Address and phone</h3>
+      <div class="grid-addr">
+        <label class="span-2">Street address <input name="address" required autocomplete="street-address"></label>
+        <label>City <input name="city" required autocomplete="address-level2"></label>
+        <label>State <input name="state" required autocomplete="address-level1" value="MA" maxlength="20"></label>
+        <label>ZIP <input name="zip" required autocomplete="postal-code" inputmode="numeric" maxlength="10"></label>
+        <label>Cell phone <input name="cellPhone" type="tel" required autocomplete="tel"></label>
+        <label>Home phone <span class="opt">optional</span> <input name="homePhone" type="tel"></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="reg-section">
+      <legend><span class="step">2</span> Students and classes</legend>
+      <p class="muted">Add each person taking a class, including parents taking adult classes. A student can take one class in each time slot. See the <a href="/registration/#schedule">full schedule</a> or <a href="/classes/">class descriptions</a>.</p>
+      <div id="students"></div>
+      <button type="button" class="btn" id="add-student">Add another student</button>
+    </fieldset>
+
+    <fieldset class="reg-section">
+      <legend><span class="step">3</span> Agreement</legend>
+      <details class="waiver">
+        <summary>General disclaimers and waiver of liability (please read)</summary>
+        <div class="waiver-text">{% include "waiver.njk" %}</div>
+      </details>
+      <div class="checks">
+        <label><input type="checkbox" name="noPhotos"> Please do not photograph or record my child(ren).</label>
+        <label><input type="checkbox" name="agree" required> I have read and agree to the disclaimers and waiver of liability above.</label>
+      </div>
+      <div class="grid-2">
+        <label>Type your full name to sign <input name="signature" required autocomplete="name"></label>
+        <label>Anything we should know? <span class="opt">optional</span> <textarea name="notes" rows="2" maxlength="1000"></textarea></label>
+      </div>
+      <div class="hp" aria-hidden="true">
+        <label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label>
+      </div>
+    </fieldset>
+  </div>
+
+  <aside class="reg-summary" aria-labelledby="sum-h">
+    <h2 id="sum-h">Your total</h2>
+    <div id="summary" aria-live="polite"><p class="muted">Choose classes to see your total.</p></div>
+    <div id="form-errors" class="form-errors" role="alert" hidden></div>
+    <button type="submit" class="btn btn-seal reg-submit"{% if not site.registrationEndpoint %} disabled{% endif %}>Submit registration</button>
+    {%- if not site.registrationEndpoint %}<p class="small">Submitting opens once online registration is switched on.</p>{% endif %}
+    <p class="small">Joining after the school year has started? Tuition is prorated. We’ll email you the adjusted amount before you pay.</p>
+    <p class="small">Payment is by Zelle, Venmo or check after you submit. <a href="/registration/#pay">Payment details</a></p>
+  </aside>
+</form>
+
+<section id="reg-done" class="reg-done" hidden tabindex="-1" aria-labelledby="done-h">
+  <h2 id="done-h">Registration received</h2>
+  <p>Your registration ID is <strong id="done-id"></strong>. A confirmation with these details has been emailed to <strong id="done-email"></strong>. If it isn’t in your inbox in a few minutes, check your spam folder.</p>
+  <div id="done-summary"></div>
+  <h3>Next steps</h3>
+  <ol class="prose">
+    <li><strong>Pay</strong> tuition to WCS and the parent duty fee to WCS PTO. <a href="/registration/#pay">How to pay</a>. Put your registration ID in the payment note.</li>
+    <li><strong>Choose a parent duty Sunday</strong> on <a href="{{ site.social.parentDutySignup }}">SignUpGenius</a>.</li>
+    <li><strong>On the first day</strong>, bring the textbook fee to your language teacher.</li>
+  </ol>
+  <p><button type="button" class="btn" onclick="window.print()">Print this page</button></p>
+</section>
+
+<template id="student-template">
+  <div class="student">
+    <div class="student-head">
+      <h3 class="student-title">Student</h3>
+      <button type="button" class="link-btn remove-student">Remove</button>
+    </div>
+    <div class="grid-4">
+      <label>English first name <input data-f="firstName" required></label>
+      <label>English last name <input data-f="lastName" required></label>
+      <label>Chinese name <span class="opt">optional</span> <input data-f="chineseName" lang="zh-Hans"></label>
+      <label>Gender
+        <select data-f="gender"><option value="">–</option><option>Female</option><option>Male</option><option>Prefer not to say</option></select>
+      </label>
+      <label>Date of birth <input data-f="birthDate" type="date"></label>
+      <label>School grade in September <input data-f="grade" placeholder="e.g. 3, K, adult"></label>
+    </div>
+    <div class="grid-2 class-picks">
+      <label>Language class · 9:00 or 10:30
+        <select data-f="language">
+          <option value="">No language class</option>
+          {%- for key, label in [["heritage", "Mandarin-speaking families (MLP)"], ["bilingual", "Non-Mandarin-speaking families (Bilingual)"], ["other", "AP, adult and study support"]] %}
+          <optgroup label="{{ label }}">
+            {%- for c in classes.language[key].classes %}
+            {%- for o in catalog.language %}{% if o.id == c.id %}{% include "class-option.njk" %}{% endif %}{% endfor %}
+            {%- endfor %}
+          </optgroup>
+          {%- endfor %}
+        </select>
+      </label>
+      {%- for n in [1, 2] %}
+      <label>Enrichment class {{ n }}
+        <select data-f="activity{{ n }}">
+          <option value="">None</option>
+          {%- for group in catalog.activitySlots %}
+          <optgroup label="Starts at {{ group.label }}">
+            {%- for o in group.options %}{% include "class-option.njk" %}{% endfor %}
+          </optgroup>
+          {%- endfor %}
+        </select>
+      </label>
+      {%- endfor %}
+      <label>Chinese dance · Sunday afternoon
+        <select data-f="dance">
+          <option value="">None</option>
+          {%- for o in catalog.dance %}{% include "class-option.njk" %}{% endfor %}
+        </select>
+      </label>
+    </div>
+  </div>
+</template>
+
+<script type="application/json" id="catalog">{{ { schoolYear: catalog.schoolYear, firstDay: calendar.firstDay, fees: catalog.fees, options: catalog.options } | dump | replace("</", "<\\/") | safe }}</script>
+<script src="/assets/js/fees.js"></script>
+<script src="/assets/js/register.js"></script>

@@ -1,7 +1,6 @@
 ---
 title: "2026 Annual Performance program"
 titleZh: "2026 年度汇演节目单"
-permalink: "/news/annual-performance-program-2026/"
 date: 2026-05-07
 ---
 

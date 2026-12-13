@@ -1,7 +1,6 @@
 ---
 title: "Welcome to the 2026–2027 school year"
 titleZh: "欢迎加入 Westwood 中文学校 2026–2027 学年"
-permalink: "/news/welcome-2026-2027-school-year/"
 date: 2026-09-12
 ---
 

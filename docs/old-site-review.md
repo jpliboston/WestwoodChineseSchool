@@ -7,7 +7,7 @@ Problems found on the current WordPress site and how the new site handles each o
 | Problem | New site |
 | --- | --- |
 | **Every news post returns "400 Bad Request."** Posts whose address contains Chinese characters (e.g. `/紧急通知/`) are rejected by the server, so all recent notices linked from the home page and sidebar fail to open. | Posts use plain addresses such as `/news/no-school-september-20-2026/`. The 12 posts from 2026 were carried over. |
-| The registration form links to `/wp/class-registration/tuition`, `/wp/classes/...` and `/wp/new-classes`. All return 404. | New pages exist, and `.htaccess` redirects every `/wp/...` address to them. |
+| The registration form links to `/wp/class-registration/tuition`, `/wp/classes/...` and `/wp/new-classes`. All return 404. | New pages exist, and every old `/wp/...` address redirects to them (redirect pages, plus `.htaccess` on Apache). The new registration form at `/register/` replaces the PHP form once the Google Sheet back end is set up. |
 | The FAQ "Payment" link goes to `/wp/class-registration/tuition#payment` (404). The "New Courses" page has several `/wp/...` links (404). | Fixed; old addresses redirect. |
 | Adult Ping Pong details PDF (`/wp/wp-content/uploads/2017/02/...table-tennis-2017.pdf`) returns 404. | Link removed. |
 | FAQ: the contact link is `href="contact@westwoodcs.org"` (no `mailto:`), so it opens a broken page. | All emails are proper `mailto:` links. |
@@ -51,3 +51,5 @@ Problems found on the current WordPress site and how the new site handles each o
 4. Where **Chinese dance** meets this year.
 5. Any **newer photos** (ideally 1600px or wider) you have permission to use. The site uses photos from the existing gallery, which are only 750px wide.
 6. Older notices (before 2026) are not migrated. Say if you want any of them.
+7. **Set up the registration sheet** ([apps-script/README.md](../apps-script/README.md)) using the school's Google account, and test it with a made-up family.
+8. **Turn on GitHub Pages** (Settings → Pages → Source: GitHub Actions), then point the domain at it (see the README).

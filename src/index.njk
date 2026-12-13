@@ -33,7 +33,7 @@ description: Westwood Chinese School holds Sunday Mandarin classes for Mandarin-
       <p>Registration for {{ site.schoolYear }} is open. Families can still join after the first day; tuition is prorated.</p>
       {%- endif %}
       <div class="actions">
-        <a class="btn btn-seal" href="{{ site.registrationUrl }}">Register</a>
+        <a class="btn btn-seal" href="{{ registerUrl }}">Register</a>
         <a class="btn" href="{{ '/calendar/' }}">Full calendar</a>
       </div>
     </aside>
@@ -152,6 +152,8 @@ description: Westwood Chinese School holds Sunday Mandarin classes for Mandarin-
       <h2 id="news-h">Notices</h2>
       <p>School closures, events and registration news. Families also get these by email.</p>
       <a class="arrow-link" href="{{ '/news/' }}">All notices</a>
+      {%- set signupSource = "home" %}
+      {% include "signup.njk" %}
     </div>
     <ul class="newslist">
       {%- for post in collections.news | batch(3) | first %}

@@ -1,69 +1,102 @@
 # Westwood Chinese School website
 
-The new website for [Westwood Chinese School](https://www.westwoodcs.org) (威斯伍中文学校).
-It is a static site: plain HTML and CSS built with [Eleventy](https://www.11ty.dev/). There is
-no database and no WordPress, so there is nothing to patch or log in to, and it can be hosted
-almost anywhere.
+The website for [Westwood Chinese School](https://www.westwoodcs.org) (威斯伍中文学校).
 
-The existing registration system (`/cgi-bin/Registration/Registration.php`) is **not** part of
-this site. The new site links to it, so it must stay on the server.
+It is a static site built with [Eleventy](https://www.11ty.dev/) and published by GitHub
+Pages. There is no WordPress and no database, so there is nothing to patch, nothing to hack and
+no hosting bill. The site has three parts:
 
-## Editing content
-
-Most updates are a change to one file. You can edit files directly on GitHub (open the file,
-click the pencil icon, then "Commit changes").
-
-| To change… | Edit |
+| Part | Where it lives |
 | --- | --- |
-| Class names, times, fees, descriptions, teachers | `src/_data/classes.js` |
-| First/last day, no-school Sundays, events | `src/_data/calendar.json` |
-| Email, phone, address, registration link, school year | `src/_data/site.json` |
-| Management team and PTO officers | `src/_data/people.json` |
-| Videos, student newspaper, press articles | `src/_data/media.json` |
-| Menu items | `src/_data/nav.json` |
-| Page text | `src/*.njk` and `src/classes/*.njk` |
-| Look and feel | `src/assets/css/site.css` |
+| The pages | This repository, published by GitHub Pages |
+| Online registration and newsletter sign-ups | A Google Sheet the school owns, with a small Apps Script ([setup](apps-script/README.md)) |
+| Editing for staff | [Pages CMS](https://pagescms.org), a free web editor that saves to this repository |
 
-Class information lives only in `classes.js`. The class pages and the full schedule on the
-Registration page are all built from it, so they always agree.
+## Editing the site in a web browser
 
-### Posting a notice
+Staff can post notices and change dates, classes and fees without touching code.
 
-Add a file to `src/news/` named `YYYY-MM-DD-short-name.md`:
+**Setting up a staff member (once per person):**
 
-```markdown
----
-title: "No school on Sunday, January 24"
-titleZh: "1月24日停课"
-permalink: "/news/no-school-january-24-2027/"
-date: 2027-01-20
----
+1. They make a free account at [github.com](https://github.com/signup).
+2. An owner of this repository invites them: **Settings → Collaborators → Add people**, with
+   the **Write** role. They accept the email invitation.
 
-Write the notice here, in Chinese and English. A blank line starts a new paragraph.
-**Bold text**, [a link](https://example.com) and images work:
+**Editing:**
 
-![Description of the picture](/assets/img/news/my-flyer.jpg)
-```
+1. Go to [app.pagescms.org](https://app.pagescms.org) and sign in with GitHub.
+2. Choose this repository and the **main** branch.
+3. Use the menu on the left:
+   - **Notices**: add or edit a notice. Write the English title in plain words; the page
+     address is made from it. Tick **Draft** to save without publishing.
+   - **School calendar**: first and last day, no-school Sundays and events. The home page
+     shows the next four dates automatically.
+   - **Classes and fees**: class names, times, tuition, descriptions, the fee deadline and
+     discounts. The class pages, the schedule, the registration form and the confirmation
+     emails all use these numbers.
+   - **School leaders and PTO**, **Videos and press**, **School details and links**.
+   - **Media**: upload pictures and PDFs, then insert them into a notice.
+4. Click **Save**. The live site updates in two or three minutes.
 
-Keep the `permalink` in plain English letters, numbers and dashes. (On the old site, posts with
-Chinese characters in their address returned "400 Bad Request".) Put pictures in
-`src/assets/img/news/`.
+Each save is recorded, so any mistake can be undone (**Code → History** on GitHub).
 
-### Adding a no-school day
+Things to be careful with:
 
-Add a line to `dates` in `src/_data/calendar.json`:
+- A class's **ID** is stored with every registration. Don't change it after families have
+  registered; add a new class instead.
+- When a new school year starts, update **Classes and fees** (school year, fee deadline), the
+  **School calendar** and **School details** (school year) together.
 
-```json
-{ "date": "2027-01-24", "type": "closed", "label": "No school", "labelZh": "停课" }
-```
+## Online registration
 
-Use `"type": "closed"` for closures, `"class"` for regular school days worth noting, and
-`"event"` for events. The home page shows the next four dates automatically.
+`/register/` is a one-page form for the whole family. As families choose classes it shows the
+total, including the family discount, the parent duty fee and whether the registration fee is
+still waived, and it warns about two classes at the same time. On submit, the Google Apps
+Script works out the fees again, saves the family to the sheet, gives it an ID such as
+`WCS-2627-0001` and emails the family a confirmation with payment instructions.
 
-To show the printable calendar, put the image in `src/assets/img/` and set
-`"fullCalendarImage": "/assets/img/your-file.jpg"`.
+Until the script is set up, the Register buttons keep going to the old PHP form, and
+`/register/` works as a fee calculator only. To switch over, follow
+[apps-script/README.md](apps-script/README.md) and paste the web app address into **School
+details and links → Registration system address**.
 
-## Working on the site locally
+The newsletter sign-up boxes on the home page and the Notices page appear at the same time.
+Sign-ups go to the **Newsletter** tab of the same sheet.
+
+## Putting the site on westwoodcs.org
+
+The site is first published at `https://jpliboston.github.io/WestwoodChineseSchool/`.
+To serve it at www.westwoodcs.org instead:
+
+1. **Turn on Pages (once).** On GitHub: **Settings → Pages → Build and deployment → Source:
+   GitHub Actions**. (GitHub Pages needs a public repository or a paid GitHub plan.)
+2. **Check the preview** at the github.io address.
+3. **Set the domain on GitHub.** **Settings → Pages → Custom domain**: enter
+   `www.westwoodcs.org` and save.
+4. **Change DNS** where the domain is registered:
+   - `www`: a **CNAME** record pointing to `jpliboston.github.io`
+   - `westwoodcs.org` (the bare domain, `@`): four **A** records:
+     `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+
+   Leave the domain's **MX** (email) records alone.
+5. Wait for DNS (minutes to a day), then tick **Enforce HTTPS** in Settings → Pages.
+6. Run the publish workflow again (**Actions → Build and publish → Run workflow**) so the site
+   is built for the new address.
+7. In the Apps Script, change the `SITE_URL` property to `https://www.westwoodcs.org`.
+
+After the switch the old WordPress server no longer serves anything, so:
+
+- The old PHP registration form stops working: set up the new registration first.
+- The PDFs the site links to are already copied into `src/assets/files/`.
+- Old page addresses (`/about-wcs/`, `/wp/classes/...` and others) redirect to the new pages.
+  The list is `src/_data/redirects.json`.
+- The archive of notices from before 2026 (`/school/newsletters/` on the old site) is not
+  copied. Save any you want to keep before cancelling the old hosting.
+
+The site also still works on an ordinary Apache web server: upload the contents of `_site/`,
+including the generated `.htaccess` file.
+
+## Working on the code
 
 You need [Node.js](https://nodejs.org/) 20 or newer.
 
@@ -81,30 +114,25 @@ Then open http://localhost:8080. The page reloads as you edit.
 npm run check
 ```
 
-That builds the site into `_site/` and checks every internal link.
+That builds the site into `_site/`, checks every internal link and runs the tests (fee
+calculations and the Apps Script, run against a pretend Google environment). The publish
+workflow runs the same check and won't publish if it fails.
 
-## Publishing
+| What | Where |
+| --- | --- |
+| Site data (what Pages CMS edits) | `src/_data/*.json` |
+| Notices | `src/news/*.md` (the address comes from the file name) |
+| Pages | `src/*.njk`, `src/classes/*.njk` |
+| Layouts and shared pieces | `src/_includes/` |
+| Styles | `src/assets/css/site.css` |
+| Registration form | `src/register.njk`, `src/assets/js/register.js` |
+| Fee calculator (site and Apps Script share it) | `src/assets/js/fees.js` = `apps-script/Fees.gs` |
+| Registration back end | `apps-script/` |
+| Web editor settings | `.pages.yml` |
+| Publishing | `.github/workflows/pages.yml` (also rebuilds weekly so “upcoming dates” stay current) |
 
-### Preview on GitHub Pages
-
-`.github/workflows/pages.yml` builds the site and publishes it to GitHub Pages on every push to
-`main`. To turn it on once: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-(GitHub Pages needs a public repository or a paid GitHub plan.)
-
-### Going live on westwoodcs.org
-
-1. Run `npm run build`.
-2. Back up the current site on the server.
-3. Upload the **contents** of `_site/` (including the hidden `.htaccess` file) to the web root.
-4. **Do not delete** `cgi-bin/` (the registration form), `wp-content/uploads/` or `Media/`: the
-   new site links to PDFs stored there.
-5. Remove the WordPress files (`wp-admin/`, `wp-includes/`, `wp-*.php`, `index.php`,
-   `xmlrpc.php`) so the old pages stop loading. `.htaccess` redirects the old page addresses to
-   the new ones.
-
-The registration form's own links still point to the old `/wp/...` pages, which return 404
-today. The redirects in `.htaccess` fix those too, but the form's HTML should eventually be
-updated to link to `/registration/` and `/classes/`.
+If you add a key to one of the JSON data files, add it to `.pages.yml` too, so saving in the
+editor keeps it.
 
 ## Design notes
 
@@ -112,4 +140,5 @@ updated to link to `/registration/` and `/classes/`.
   only accent.
 - Fonts: Source Serif 4 for headings and IBM Plex Sans for text, both hosted with the site.
   Chinese uses the visitor's system fonts.
-- No JavaScript is needed to read the site. The only script opens the mobile menu.
+- Reading the site needs no JavaScript. Scripts are used only for the mobile menu, the
+  registration form and the newsletter sign-up.

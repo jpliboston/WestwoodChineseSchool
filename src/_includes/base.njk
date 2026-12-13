@@ -29,7 +29,7 @@
     <div class="wrap topline-inner">
       <p>Sundays, September to June, 9:00 – 12:30 at {{ site.location.building }}</p>
       <p class="topline-links">
-        <a href="{{ site.registrationUrl }}">Register for {{ site.schoolYear }}</a>
+        <a href="{{ registerUrl }}">Register for {{ site.schoolYear }}</a>
         <a class="topline-email" href="mailto:{{ site.email }}">{{ site.email }}</a>
       </p>
     </div>
@@ -53,7 +53,8 @@
       <nav id="site-nav" class="site-nav" aria-label="Main">
         <ul>
           {%- for item in nav %}
-          {%- set active = page.url == item.url or (item.url != "/" and page.url.startsWith(item.url)) or (item.url == "/about/" and page.url.startsWith("/media/")) %}
+          {%- set url = page.url or "" %}
+          {%- set active = url == item.url or (item.url != "/" and url.startsWith(item.url)) or (item.url == "/about/" and url.startsWith("/media/")) %}
           <li><a href="{{ item.url }}"{% if active %} aria-current="page"{% endif %}>{{ item.label }}<span lang="zh-Hans">{{ item.zh }}</span></a></li>
           {%- endfor %}
         </ul>

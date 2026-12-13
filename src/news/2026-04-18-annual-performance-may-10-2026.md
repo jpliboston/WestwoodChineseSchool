@@ -1,7 +1,6 @@
 ---
 title: "2026 Annual Performance on May 10"
 titleZh: "2026 年度汇演将于 5 月 10 日举行"
-permalink: "/news/annual-performance-may-10-2026/"
 date: 2026-04-18
 ---
 

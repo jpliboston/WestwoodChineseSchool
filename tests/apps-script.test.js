@@ -1,0 +1,182 @@
+// Runs apps-script/Code.gs and Fees.gs in Node with fake Google services,
+// so the registration back end can be tested without a Google account.
+// Run with: npm test   (needs a built site: npm run build)
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+
+const catalogText = readFileSync("_site/assets/registration-data.json", "utf8");
+
+function load({ today = "2026-12-13" } = {}) {
+  const sheets = {};
+  const mails = [];
+  const props = {};
+  const ctx = {
+    console,
+    PropertiesService: {
+      getScriptProperties: () => ({
+        getProperty: (k) => (k in props ? props[k] : null),
+        setProperty: (k, v) => { props[k] = v; },
+      }),
+    },
+    LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+    CacheService: { getScriptCache: () => ({ get: () => null, put() {} }) },
+    UrlFetchApp: { fetch: () => ({ getResponseCode: () => 200, getContentText: () => catalogText }) },
+    Utilities: { formatDate: () => today },
+    MailApp: { sendEmail: (m) => mails.push(m) },
+    ContentService: {
+      MimeType: { JSON: "json" },
+      createTextOutput: (t) => ({ setMimeType: () => ({ text: t }) }),
+    },
+    SpreadsheetApp: {
+      getActiveSpreadsheet: () => ({
+        getSheetByName: (n) => sheets[n] || null,
+        insertSheet: (n) => {
+          const rows = [];
+          return (sheets[n] = {
+            rows,
+            appendRow: (r) => rows.push(r),
+            setFrozenRows() {},
+            getRange: (r, c, nr) => ({
+              setFontWeight() {},
+              getValues: () => rows.slice(r - 1, r - 1 + nr).map((row) => [row[c - 1]]),
+            }),
+            getLastRow: () => rows.length,
+          });
+        },
+      }),
+    },
+  };
+  vm.createContext(ctx);
+  vm.runInContext(readFileSync("apps-script/Fees.gs", "utf8") + "\nthis.WCSFees = WCSFees;", ctx);
+  vm.runInContext(readFileSync("apps-script/Code.gs", "utf8"), ctx);
+  const post = (body) => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify(body) } }).text);
+  return { post, sheets, mails, ctx };
+}
+
+const family = {
+  g1First: "Mei", g1Last: "Chen", g1Email: "mei@example.com", g1Chinese: "陈美",
+  address: "1 Main St", city: "Westwood", state: "MA", zip: "02090", cellPhone: "617-555-0100",
+  newFamily: true,
+};
+const kid = (first, extra = {}) => ({ firstName: first, lastName: "Chen", language: "mlp-3", ...extra });
+const valid = (students, extra = {}) => ({
+  action: "register", family, students, agree: true, signature: "Mei Chen", ...extra,
+});
+
+test("records a registration, recalculates fees and emails the family and school", () => {
+  const { post, sheets, mails } = load();
+  const res = post(valid([kid("Amy", { activity1: "amc-8" }), kid("Ben", { dance: "chinese-dance--intermediate" })]));
+  assert.equal(res.ok, true, JSON.stringify(res));
+  assert.equal(res.id, "WCS-2627-0001");
+  // 780 + 540 for Amy, 780 for Ben (dance is paid to the teacher), $50 parent duty,
+  // $50 registration fee because it's after July 31.
+  assert.equal(res.quote.tuition, 2100);
+  assert.equal(res.quote.payTeacher, 800);
+  assert.equal(res.quote.total, 2200);
+  const fam = sheets.Registrations.rows;
+  assert.equal(fam.length, 2); // header + 1
+  assert.equal(fam[1][1], "WCS-2627-0001");
+  assert.equal(sheets.Students.rows.length, 3); // header + 2 students
+  assert.match(sheets.Students.rows[1][11], /^AMC 8, 11:30/);
+  assert.equal(mails.length, 2);
+  assert.equal(mails[0].to, "mei@example.com");
+  assert.match(mails[0].htmlBody, /WCS-2627-0001/);
+  assert.equal(mails[1].to, "westwoodcs.help@gmail.com");
+});
+
+test("ids count up", () => {
+  const { post } = load();
+  post(valid([kid("Amy")]));
+  assert.equal(post(valid([kid("Amy")])).id, "WCS-2627-0002");
+});
+
+test("family discount: 10% off third, 20% off fourth, applied to lowest tuition", () => {
+  const { post } = load();
+  const res = post(valid([
+    kid("A", { activity1: "amc-10", activity2: "amc-8" }), // 1860
+    kid("B", { activity1: "drawing" }), // 1320
+    kid("C"), // 780 -> 10%
+    kid("D", { language: "", activity1: "drawing" }), // 540 -> 20%
+  ]));
+  assert.equal(res.ok, true, JSON.stringify(res));
+  assert.equal(res.quote.discount, Math.floor(780 * 0.1 + 540 * 0.2));
+});
+
+test("registration fee waived on or before the early deadline", () => {
+  const { post } = load({ today: "2026-07-31" });
+  const res = post(valid([kid("Amy")]));
+  assert.equal(res.quote.registrationFee, 0);
+  assert.equal(res.quote.registrationFeeWaivable, true);
+});
+
+test("parent duty fee waived when only adult classes are chosen", () => {
+  const { post } = load();
+  const res = post(valid([{ firstName: "Mei", lastName: "Chen", activity1: "yoga-zumba", language: "bilingual-adult" }]));
+  assert.equal(res.ok, true, JSON.stringify(res));
+  assert.equal(res.quote.parentDuty, 0);
+});
+
+test("rejects classes at the same time", () => {
+  const { post, sheets } = load();
+  const res = post(valid([kid("Amy", { activity1: "amc-10", activity2: "chess--intermediate" })]));
+  assert.equal(res.ok, false);
+  assert.match(res.errors.join(" "), /same time/);
+  assert.equal(sheets.Registrations, undefined);
+});
+
+test("rejects a language class plus an early adult class", () => {
+  const { post } = load();
+  const res = post(valid([kid("Amy", { activity1: "yoga-zumba" })]));
+  assert.equal(res.ok, false);
+});
+
+test("rejects missing signature, bad email and unknown classes", () => {
+  const { post } = load();
+  const res = post({
+    action: "register",
+    family: { ...family, g1Email: "not-an-email" },
+    students: [kid("Amy", { activity1: "made-up" })],
+    agree: false,
+  });
+  assert.equal(res.ok, false);
+  const msg = res.errors.join(" ");
+  assert.match(msg, /valid email/);
+  assert.match(msg, /agree/);
+  assert.match(msg, /unknown class/);
+});
+
+test("spreadsheet formulas are neutralised", () => {
+  const { post, sheets } = load();
+  post(valid([kid("=HYPERLINK(\"x\")")]));
+  assert.equal(sheets.Students.rows[1][5].startsWith("'="), true);
+});
+
+test("honeypot submissions are dropped silently", () => {
+  const { post, sheets, mails } = load();
+  assert.equal(post({ ...valid([kid("Amy")]), website: "spam.example" }).ok, true);
+  assert.equal(sheets.Registrations, undefined);
+  assert.equal(mails.length, 0);
+});
+
+test("newsletter sign-up saves once per email", () => {
+  const { post, sheets } = load();
+  assert.equal(post({ action: "subscribe", email: "A@Example.com" }).ok, true);
+  assert.equal(post({ action: "subscribe", email: "a@example.com" }).already, true);
+  assert.equal(sheets.Newsletter.rows.length, 2);
+  assert.equal(post({ action: "subscribe", email: "nope" }).ok, false);
+});
+
+test("mid-year registrations are told tuition will be prorated", () => {
+  const late = load({ today: "2026-12-13" });
+  late.post(valid([kid("Amy")]));
+  assert.match(late.mails[0].htmlBody, /prorated/);
+  const summer = load({ today: "2026-08-15" });
+  summer.post(valid([kid("Amy")]));
+  assert.doesNotMatch(summer.mails[0].htmlBody, /prorated/);
+});
+
+test("Fees.gs is an exact copy of the site's fees.js", () => {
+  assert.equal(readFileSync("apps-script/Fees.gs", "utf8"), readFileSync("src/assets/js/fees.js", "utf8"));
+});
