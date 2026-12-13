@@ -36,7 +36,7 @@
     "donateOnline": "https://www.zeffy.com/en-US/donation-form/support-westwood-chinese-school-and-society",
     "tutorForm": "https://forms.gle/nbfAFEnBNRZ3R8ZP6"
   },
-  "registrationEndpoint": "",
+  "registrationEndpoint": "https://script.google.com/macros/s/AKfycbxSdqLLZLJrLUF8LCfx8pUSwFEQRo-pG2-HZoXEsZVSIk2O0DOqTa9voiKZI1g2g-po/exec",
   "_registrationEndpoint": "Paste the Google Apps Script web app URL here (see apps-script/README.md). While empty, the Register buttons go to the old registration form.",
   "oldRegistrationUrl": "https://www.westwoodcs.org/cgi-bin/Registration/Registration.php"
 }
