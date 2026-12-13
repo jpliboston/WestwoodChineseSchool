@@ -7,25 +7,30 @@ lede: "Classes meet on Sundays from September to June. We follow the Westwood Pu
 ---
 <div class="with-aside">
   <div>
-    <h2>{{ calendar.year }} key dates</h2>
+    <h2>{{ calendar.year }} school year</h2>
+    <p>Classes meet every Sunday from <strong>{{ calendar.firstDay | longDate }}</strong> to <strong>{{ calendar.lastDay | longDate }}</strong>, except the dates marked “No school” below.</p>
+
+    {%- set upcomingDates = calendar.dates | upcoming %}
     <ul class="cal">
-      {%- set upcomingDates = calendar.dates | upcoming %}
+      {%- set lastMonth = "" %}
       {%- for d in calendar.dates %}
+      {%- set m = d.date | monthYear %}
+      {%- if m != lastMonth %}
+      <li class="cal-month"><h3>{{ m }}</h3></li>
+      {%- set lastMonth = m %}
+      {%- endif %}
       {%- set isPast = not (upcomingDates | byDate(d.date)) %}
       <li class="{{ d.type }}{% if isPast %} past{% endif %}">
-        <time datetime="{{ d.date }}">{{ d.date | shortDate }}, {{ d.date | isoDate | truncate(4, true, "") }}</time>
-        <span>{{ d.label }} <span class="tag" lang="zh-Hans">{{ d.labelZh }}</span>{% if isPast %} <span class="tag">(passed)</span>{% endif %}</span>
+        <time datetime="{{ d.date }}">{{ d.date | shortDate }}</time>
+        <span>{% if d.type == "closed" %}<strong>No school</strong>{{ d.label | replace("No school", "") }}{% else %}{{ d.label }}{% endif %} <span class="tag" lang="zh-Hans">{{ d.labelZh }}</span>{% if isPast %} <span class="tag">(passed)</span>{% endif %}</span>
       </li>
       {%- endfor %}
     </ul>
+    <p class="small">{{ calendar.footnote }} Closures are also announced in <a href="/news/">Notices</a> and by email.</p>
 
     {%- if calendar.fullCalendarImage %}
-    <h2>Full calendar</h2>
+    <h2>Printable calendar</h2>
     <p><a href="{{ calendar.fullCalendarImage }}"><img src="{{ calendar.fullCalendarImage }}" alt="WCS {{ calendar.year }} calendar" loading="lazy"></a></p>
-    {%- else %}
-    <div class="note">
-      <p>The full {{ calendar.year }} calendar, with every holiday and no-school Sunday, will be posted here. Until then, closures are announced in <a href="{{ '/news/' }}">Notices</a> and by email.</p>
-    </div>
     {%- endif %}
   </div>
   <aside class="aside" aria-label="Regular schedule">
@@ -35,11 +40,9 @@ lede: "Classes meet on Sundays from September to June. We follow the Westwood Pu
       <li>10:30 – 11:30 · Period 1</li>
       <li>11:30 – 12:30 · Period 2</li>
     </ul>
-    <h2>Yearly events</h2>
+    <h2>Events this year</h2>
     <ul>
-      <li>Spring Festival celebration (Jan/Feb)</li>
-      <li>Annual Performance (May)</li>
-      <li>End-of-year potluck and Open House (June)</li>
+      {%- for d in calendar.dates %}{% if d.type == "event" %}<li>{{ d.date | shortDate }} · {{ d.label }}</li>{% endif %}{% endfor %}
     </ul>
   </aside>
 </div>

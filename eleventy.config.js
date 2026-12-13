@@ -19,6 +19,8 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("longDate", (d) => fmt(d, { month: "long", day: "numeric", year: "numeric" }));
   // "Sun, Sep 13"
   eleventyConfig.addFilter("shortDate", (d) => fmt(d, { weekday: "short", month: "short", day: "numeric" }));
+  // "September 2026"
+  eleventyConfig.addFilter("monthYear", (d) => fmt(d, { month: "long", year: "numeric" }));
   eleventyConfig.addFilter("isoDate", (d) => parse(d).toISOString().slice(0, 10));
   eleventyConfig.addFilter("money", (n) => `$${Number(n).toLocaleString("en-US")}`);
 

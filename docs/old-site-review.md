@@ -19,7 +19,7 @@ Problems found on the current WordPress site and how the new site handles each o
 
 | Problem | New site |
 | --- | --- |
-| Calendar page says "download the 2026–2027 calendar" but shows the **2025–2026** calendar. | Key 2026–27 dates are listed; the full calendar image needs to be supplied. |
+| Calendar page says "download the 2026–2027 calendar" but shows the **2025–2026** calendar. | The full 2026–27 calendar is on the Calendar page as text, grouped by month. |
 | Language page lists Pre-K and "Bilingual Level 1–8", but the registration form offers Kindergarten and Bilingual Beginner/Intermediate/Advanced (Pre-K is commented out). | Class pages are generated from the same data as the schedule. |
 | Minimum age: the FAQ says 4 by October 1 for kindergarten classes; the language page says 5 for MLP K. | Uses the FAQ rule (4 by October 1). **Please confirm.** |
 | The class descriptions page calls it "Web App Development"; the form calls it "Python & Web Programming". | Uses "Web App Development" with a note. **Please confirm the name.** |
@@ -45,8 +45,8 @@ Problems found on the current WordPress site and how the new site handles each o
 
 ## Still needed from the school
 
-1. The **2026–2027 calendar** (image or list of no-school Sundays and events).
-2. Descriptions for **Chess, Singapore Math, Chinese Study Corner** (and teacher names if you'd like them shown).
+1. ~~2026–2027 calendar~~ (added).
+2. ~~Descriptions for Chess, Singapore Math, Chinese Study Corner~~ (drafted; teacher names can be added).
 3. Confirmation of the **kindergarten minimum age**, the **web programming class name**, and which **contact email** to publish.
 4. Where **Chinese dance** meets this year.
 5. Any **newer photos** (ideally 1600px or wider) you have permission to use. The site uses photos from the existing gallery, which are only 750px wide.
