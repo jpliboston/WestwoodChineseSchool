@@ -1,0 +1,149 @@
+---
+layout: page.njk
+title: Registration and fees
+titleZh: 注册与缴费
+permalink: /registration/
+lede: "Register online, then pay tuition and the parent duty fee by Zelle, Venmo or check. Families who join after the year starts pay prorated tuition."
+description: How to register for Westwood Chinese School, the full 2026–2027 class schedule with tuition, family discounts, payment methods, and the refund policy.
+---
+<div class="with-aside">
+<div>
+
+<section class="block" id="register" aria-labelledby="register-h">
+  <h2 id="register-h">How to register</h2>
+  <ol class="prose">
+    <li><strong>Choose classes.</strong> Check the <a href="#schedule">schedule below</a> so a student’s classes don’t overlap.</li>
+    <li><strong>Fill in the online form</strong> for the whole family. It totals tuition, fees and discounts for you.</li>
+    <li><strong>Pay</strong> tuition to WCS and the parent duty fee to WCS PTO (two separate payments; <a href="#pay">details below</a>). Add a note saying which student and classes the payment covers.</li>
+    <li><strong>Sign up for a parent duty Sunday</strong> on <a href="{{ site.social.parentDutySignup }}">SignUpGenius</a>.</li>
+    <li><strong>On the first day</strong>, bring the textbook fee to your language teacher.</li>
+  </ol>
+  <div class="actions">
+    <a class="btn btn-seal" href="{{ site.registrationUrl }}">Open the registration form</a>
+    <a class="btn" href="{{ site.classesAndFeesSheet }}">Classes and fees spreadsheet</a>
+  </div>
+  <p class="small">Need to add, drop or switch a class? Email <a href="mailto:{{ site.registrarEmail }}?subject=Registration%20change">{{ site.registrarEmail }}</a> with the student’s name, the change (add, cancel or switch), the current class and the new class.</p>
+</section>
+
+<section class="block" id="fees" aria-labelledby="fees-h">
+  <h2 id="fees-h">Fees and discounts</h2>
+  <dl class="facts">
+    <dt>Tuition</dt>
+    <dd>Per class, for the full school year. See the <a href="#schedule">schedule</a>.</dd>
+    <dt>Registration fee</dt>
+    <dd>$50 per family, non-refundable. <strong>Waived</strong> if tuition and the parent duty fee are paid in full by July 31 (checks postmarked by July 31).</dd>
+    <dt>Parent duty fee</dt>
+    <dd>$50 per family per year, non-refundable, paid to WCS PTO. Families taking only adult classes can ask <a href="mailto:{{ site.paymentsEmail }}">{{ site.paymentsEmail }}</a> to waive it.</dd>
+    <dt>Family discount</dt>
+    <dd>10% off the third student’s tuition and 20% off the fourth student and beyond, when paid in full. The discount applies to the students with the lowest tuition.</dd>
+    <dt>Textbooks</dt>
+    <dd>Paid to the teacher in class on the first day. Keep the plastic wrap on until you are sure you will stay in the class: opened books can’t be returned.</dd>
+    <dt>Joining late</dt>
+    <dd>Tuition is prorated if you enroll after the school year starts.</dd>
+  </dl>
+</section>
+
+<section class="block" id="pay" aria-labelledby="pay-h">
+  <h2 id="pay-h">How to pay</h2>
+  <div class="cols">
+    <div>
+      <h3>Tuition and registration fee</h3>
+      <ul class="pay">
+        <li><strong>Zelle</strong> <span><code>westwoodcs.pay@gmail.com</code> (preferred)</span></li>
+        <li><strong>Venmo</strong> <span><code>@westwoodcs</code> (if asked for the last 4 digits, enter 4392)</span></li>
+        <li><strong>Check</strong> <span>Payable to <em>WCS</em><br>{{ site.mailing.line1 }}, {{ site.mailing.line2 }}</span></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Parent duty fee</h3>
+      <ul class="pay">
+        <li><strong>Zelle</strong> <span><code>westwoodcs.pto@gmail.com</code> (preferred)</span></li>
+        <li><strong>Venmo</strong> <span><code>@westwoodcs</code></span></li>
+        <li><strong>Check</strong> <span>Payable to <em>WCS PTO</em> (a separate check from tuition)<br>{{ site.mailing.line1 }}, {{ site.mailing.line2 }}</span></li>
+      </ul>
+    </div>
+  </div>
+  <p>With every payment, note the student’s name and the classes it covers.</p>
+</section>
+
+<section class="block" id="refunds" aria-labelledby="refunds-h">
+  <h2 id="refunds-h">Withdrawals and refunds</h2>
+  <div class="table-scroll" style="max-width: 34rem">
+    <table>
+      <thead><tr><th scope="col">If you withdraw before the end of</th><th scope="col" class="num">Refund</th></tr></thead>
+      <tbody>
+        <tr><td>Week 2 of class</td><td class="num">100%</td></tr>
+        <tr><td>Week 3</td><td class="num">90%</td></tr>
+        <tr><td>Week 4</td><td class="num">70%</td></tr>
+        <tr><td>After week 4</td><td class="num">None</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul class="prose">
+    <li>The registration fee is not refundable.</li>
+    <li>Classes can’t be switched after week 4 without the principal’s approval.</li>
+    <li>WCS may combine or cancel classes that don’t reach minimum enrollment. If a class is cancelled, its tuition is refunded in full.</li>
+  </ul>
+</section>
+
+<section class="block" id="schedule" aria-labelledby="schedule-h">
+  <h2 id="schedule-h">{{ site.schoolYear }} schedule and tuition</h2>
+  <p class="block-intro">Every class this year, grouped by time, so you can check that a student’s classes don’t overlap. Biology Preparatory is taught online.</p>
+
+  <div class="table-scroll">
+    <table>
+      <caption>Language classes</caption>
+      <thead><tr><th scope="col">Class</th><th scope="col">Time</th><th scope="col" class="num">Tuition</th></tr></thead>
+      <tbody>
+        {%- for group in [classes.language.heritage, classes.language.bilingual, classes.language.other] %}
+        {%- for c in group.classes %}
+        <tr><th scope="row"><a href="{{ ('/classes/#' + c.id) }}">{{ c.name }}</a></th><td class="time">{{ c.time }}</td><td class="num">{{ c.fee | money }}</td></tr>
+        {%- endfor %}
+        {%- endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {%- for slot in [["9:15", "Early, 9:15 – 10:30"], ["10:30", "First period, 10:30 – 11:30"], ["11:30", "Second period, 11:30 – 12:30"]] %}
+  <div class="table-scroll">
+    <table>
+      <caption>Enrichment: {{ slot[1] }}</caption>
+      <thead><tr><th scope="col">Class</th><th scope="col">Level</th><th scope="col" class="num">Tuition</th></tr></thead>
+      <tbody>
+        {%- for r in classes.enrichmentRows %}
+        {%- if r.time.startsWith(slot[0]) %}
+        <tr><th scope="row"><a href="{{ (r.path + r.id) }}">{{ r.name }}</a></th><td>{{ r.level or "" }}</td><td class="num">{{ r.fee | money }}</td></tr>
+        {%- endif %}
+        {%- endfor %}
+      </tbody>
+    </table>
+  </div>
+  {%- endfor %}
+
+  <div class="table-scroll">
+    <table>
+      <caption>Chinese dance, Sunday afternoon and evening</caption>
+      <thead><tr><th scope="col">Level</th><th scope="col">Time</th><th scope="col" class="num">Tuition</th></tr></thead>
+      <tbody>
+        {%- for s in classes.dance.sections %}
+        <tr><th scope="row">{{ s.level }}</th><td class="time">{{ s.time }}</td><td class="num">{{ s.fee | money }}</td></tr>
+        {%- endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="small">Dance tuition is paid directly to the dance teacher.</p>
+</section>
+
+</div>
+<aside class="aside" aria-label="On this page">
+  <h2>On this page</h2>
+  <ul>
+    <li><a href="#register">How to register</a></li>
+    <li><a href="#fees">Fees and discounts</a></li>
+    <li><a href="#pay">How to pay</a></li>
+    <li><a href="#refunds">Refunds</a></li>
+    <li><a href="#schedule">Schedule and tuition</a></li>
+  </ul>
+  <p><a class="btn btn-seal" href="{{ site.registrationUrl }}">Register</a></p>
+</aside>
+</div>

@@ -1,0 +1,12 @@
+---
+layout: base.njk
+---
+<header class="page-head">
+  <div class="wrap page-head-inner">
+    <h1>{{ title }}{% if titleZh %} <span class="h-zh" lang="zh-Hans">{{ titleZh }}</span>{% endif %}</h1>
+    {% if lede %}<p class="lede">{{ lede | safe }}</p>{% endif %}
+  </div>
+</header>
+<div class="wrap page-body{% if wide %} page-body-wide{% endif %}">
+  {{ content | safe }}
+</div>

@@ -1,0 +1,185 @@
+---
+layout: base.njk
+description: Westwood Chinese School holds Sunday Mandarin classes for Mandarin-speaking and non-Mandarin-speaking families, AP Chinese, and enrichment classes for children and adults at Westwood High School in Westwood, Massachusetts.
+---
+{%- set upcoming = calendar.dates | upcoming %}
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="hero-title">
+        <span class="hero-vertical" lang="zh-Hans" aria-hidden="true">{% for ch in "威斯伍中文学校" %}<span>{{ ch }}</span>{% endfor %}</span>
+        <div>
+          <h1>Chinese on Sunday mornings, in Westwood.</h1>
+          <p class="lede">Westwood Chinese School teaches Mandarin to children whose families speak it at home and to those whose families don’t, along with AP Chinese, adult classes, and enrichment classes in math, science, art, dance and martial arts. Language teachers are native Mandarin speakers, and everything happens under one roof at Westwood High School.</p>
+        </div>
+      </div>
+      <figure class="hero-photo">
+        <img src="{{ '/assets/img/group-stairs.jpg' }}" alt="A class of students and their teachers gathered on the staircase at Westwood High School, holding the school banner" width="750" height="500" fetchpriority="high">
+        <figcaption>Students and teachers on the main staircase at Westwood High School.</figcaption>
+      </figure>
+    </div>
+
+    <aside class="year-panel" aria-labelledby="year-h">
+      <h2 id="year-h">School year {{ calendar.year }}</h2>
+      <p class="sub">Sundays from {{ calendar.firstDay | longDate }} to {{ calendar.lastDay | longDate }}.</p>
+      {%- if upcoming.length %}
+      <ul class="datelist">
+        {%- for d in upcoming | batch(4) | first %}
+        <li class="{{ d.type }}"><time datetime="{{ d.date }}">{{ d.date | shortDate }}</time><span>{{ d.label }}</span></li>
+        {%- endfor %}
+      </ul>
+      {%- endif %}
+      {%- if site.registrationOpen %}
+      <p>Registration for {{ site.schoolYear }} is open. Families can still join after the first day; tuition is prorated.</p>
+      {%- endif %}
+      <div class="actions">
+        <a class="btn btn-seal" href="{{ site.registrationUrl }}">Register</a>
+        <a class="btn" href="{{ '/calendar/' }}">Full calendar</a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="sunday-h">
+  <div class="wrap sunday">
+    <div>
+      <div class="section-head">
+        <h2 id="sunday-h">A Sunday at WCS</h2>
+        <p>Most students take a language class first and stay for one or two enrichment classes. Parents can take a class of their own in the same building.</p>
+      </div>
+      <figure>
+        <img src="{{ '/assets/img/classroom.jpg' }}" alt="Young students in costume reading at their desks during a Halloween-week Chinese class" width="750" height="500" loading="lazy">
+        <figcaption>A Chinese class during Halloween week.</figcaption>
+      </figure>
+    </div>
+    <ol class="timeline">
+      <li>
+        <time>9:00</time>
+        <div>
+          <h3>Chinese language classes</h3>
+          <p>90 minutes, from kindergarten through MLP Level 9. Adult yoga, Latin dance and ping pong start at 9:15.</p>
+        </div>
+      </li>
+      <li>
+        <time>10:30</time>
+        <div>
+          <h3>First enrichment period</h3>
+          <p>AP Chinese, adult Chinese, AMC 10, Chinese culture, Singapore Math, web apps, chess and more.</p>
+        </div>
+      </li>
+      <li>
+        <time>11:30</time>
+        <div>
+          <h3>Second enrichment period</h3>
+          <p>AMC 8, martial arts, recitation, watercolor, yo-yo, biology and more.</p>
+        </div>
+      </li>
+      <li>
+        <time>12:30</time>
+        <div>
+          <h3>Pick-up</h3>
+          <p>Children wait inside the building until a parent collects them.</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="tracks-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="tracks-h">Which language class?</h2>
+      <p>Placement depends mostly on whether Mandarin is spoken at home. Students can switch classes during the first four weeks; after that, with the principal’s approval.</p>
+    </div>
+    <div class="tracks">
+      <div class="track">
+        <h3>Mandarin at home</h3>
+        <p class="who">Kindergarten, then MLP Levels 1–9</p>
+        <p>Reading, writing and Pinyin with the Ma Liping (马立平) textbooks, plus Chinese holidays and customs.</p>
+        <a class="arrow-link" href="{{ '/classes/#heritage' }}">Mandarin-speaking families</a>
+      </div>
+      <div class="track">
+        <h3>Little or no Mandarin at home</h3>
+        <p class="who">Bilingual Beginner, Intermediate, Advanced</p>
+        <p>Characters and everyday spoken Chinese through songs, games, rhymes and simple reading.</p>
+        <a class="arrow-link" href="{{ '/classes/#bilingual' }}">Bilingual classes</a>
+      </div>
+      <div class="track">
+        <h3>Teenagers and adults</h3>
+        <p class="who">AP Chinese, Adult Chinese</p>
+        <p>Exam preparation for high schoolers, and a Mandarin class for adults that meets at 10:30.</p>
+        <a class="arrow-link" href="{{ '/classes/#other' }}">AP and adult Chinese</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="stage-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="stage-h">On stage and beyond the classroom</h2>
+      <p>Every spring, students perform at the Annual Performance in the Westwood High School auditorium. Dance and martial arts students also perform at community events around Boston.</p>
+    </div>
+    <div class="gallery">
+      <figure>
+        <img src="{{ '/assets/img/trophy.jpg' }}" alt="Four smiling students holding a large trophy" width="909" height="1045" loading="lazy">
+        <figcaption>Students with a trophy.</figcaption>
+      </figure>
+      <figure>
+        <img src="{{ '/assets/img/yoyo-stage.jpg' }}" alt="Chinese yo-yo performers on the auditorium stage under a red Spring Festival banner" width="750" height="500" loading="lazy">
+        <figcaption>Chinese yo-yo at the Spring Festival show.</figcaption>
+      </figure>
+      <figure>
+        <img src="{{ '/assets/img/dance-stage.jpg' }}" alt="Adults performing a group dance on stage" width="750" height="500" loading="lazy">
+        <figcaption>An adult class on stage at the Spring Festival show.</figcaption>
+      </figure>
+      <figure>
+        <img src="{{ '/assets/img/awards.jpg' }}" alt="Students holding certificates under a New England Chinese School Association banner" width="1200" height="900" loading="lazy">
+        <figcaption>Award winners at a New England Chinese School Association event.</figcaption>
+      </figure>
+      <figure>
+        <img src="{{ '/assets/img/classroom-2.jpg' }}" alt="Students smiling at their desks" width="750" height="500" loading="lazy">
+        <figcaption>Language class.</figcaption>
+      </figure>
+    </div>
+    <p style="margin-top: var(--s2)"><a class="arrow-link" href="{{ '/media/' }}">Performance videos and press coverage</a></p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="news-h">
+  <div class="wrap split">
+    <div class="section-head">
+      <h2 id="news-h">Notices</h2>
+      <p>School closures, events and registration news. Families also get these by email.</p>
+      <a class="arrow-link" href="{{ '/news/' }}">All notices</a>
+    </div>
+    <ul class="newslist">
+      {%- for post in collections.news | batch(3) | first %}
+      <li>
+        <time datetime="{{ post.date | isoDate }}">{{ post.date | longDate }}</time>
+        <h3><a href="{{ post.url }}">{{ post.data.title }}</a></h3>
+        {% if post.data.titleZh %}<p class="zh" lang="zh-Hans">{{ post.data.titleZh }}</p>{% endif %}
+      </li>
+      {%- endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="where-h">
+  <div class="wrap place">
+    <div>
+      <h2 id="where-h">Getting here</h2>
+      <address>
+        {{ site.location.building }}<br>
+        {{ site.location.street }}<br>
+        {{ site.location.city }}
+      </address>
+      <p><a class="arrow-link" href="{{ site.location.mapUrl }}">Open in Google Maps</a></p>
+    </div>
+    <div>
+      <p>{{ site.location.directions }} The front desk is just inside, with a map of classrooms on the first day.</p>
+      <p>Questions about classes or placement: <a href="mailto:{{ site.email }}">{{ site.email }}</a> or <a href="tel:{{ site.phoneHref }}">{{ site.phone }}</a>.</p>
+      <p><a class="arrow-link" href="{{ '/families/' }}">What to know before your first Sunday</a></p>
+    </div>
+  </div>
+</section>

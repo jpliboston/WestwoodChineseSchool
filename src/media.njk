@@ -1,0 +1,61 @@
+---
+layout: page.njk
+title: Videos, photos and press
+titleZh: 视频与媒体报道
+permalink: /media/
+lede: "Performances going back to 2013, the student newspaper, and articles about the school."
+---
+<div class="with-aside">
+<div>
+
+<section class="block" id="videos" aria-labelledby="videos-h">
+  <h2 id="videos-h">Performance videos</h2>
+  <p class="block-intro">Videos open on YouTube. Photo albums are on <a href="{{ site.social.facebookPhotos }}">our Facebook page</a>.</p>
+  <div class="videos">
+    {%- for v in media.videos %}
+    <div class="video">
+      <a href="https://www.youtube.com/watch?v={{ v.ids[0] }}">
+        <img src="https://i.ytimg.com/vi/{{ v.ids[0] }}/hqdefault.jpg" alt="" width="480" height="270" loading="lazy">
+        <span>{{ v.year }} {{ v.title }} <span lang="zh-Hans" class="muted">{{ v.titleZh }}</span></span>
+      </a>
+      {%- if v.ids.length > 1 %}
+      <ul class="parts" aria-label="All parts">
+        {%- for id in v.ids %}<li><a href="https://www.youtube.com/watch?v={{ id }}">Part {{ loop.index }}</a></li>{% endfor %}
+      </ul>
+      {%- endif %}
+    </div>
+    {%- endfor %}
+  </div>
+</section>
+
+<section class="block" id="newspaper" aria-labelledby="newspaper-h">
+  <h2 id="newspaper-h">Youth newspaper <span class="h-zh" lang="zh-Hans">威斯伍中文校报</span></h2>
+  <p class="block-intro">The school’s student newspaper. Each issue is a PDF.</p>
+  <ul>
+    {%- for n in media.newspapers %}<li><a href="{{ n.url }}">{{ n.title }}</a></li>{% endfor %}
+  </ul>
+</section>
+
+<section class="block" id="press" aria-labelledby="press-h">
+  <h2 id="press-h">In the press</h2>
+  <ul class="newslist">
+    {%- for p in media.press %}
+    <li>
+      <time datetime="{{ p.date }}">{{ p.date | longDate }}</time> · <span class="muted">{{ p.outlet }}</span>
+      <h3><a href="{{ p.url or p.pdf }}">{{ p.title }}</a></h3>
+      {%- if p.url and p.pdf %}<p class="small"><a href="{{ p.pdf }}">Saved copy (PDF)</a></p>{% endif %}
+    </li>
+    {%- endfor %}
+  </ul>
+</section>
+
+</div>
+<aside class="aside" aria-label="On this page">
+  <h2>On this page</h2>
+  <ul>
+    <li><a href="#videos">Videos</a></li>
+    <li><a href="#newspaper">Youth newspaper</a></li>
+    <li><a href="#press">In the press</a></li>
+  </ul>
+</aside>
+</div>

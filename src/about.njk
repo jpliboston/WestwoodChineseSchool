@@ -1,0 +1,69 @@
+---
+layout: page.njk
+title: About the school
+titleZh: 学校简介
+permalink: /about/
+lede: "A community Chinese school in Westwood, Massachusetts, teaching Mandarin and Chinese culture to children and adults every Sunday."
+---
+<div class="with-aside">
+<div>
+
+<section class="block prose" id="what" aria-labelledby="what-h">
+  <h2 id="what-h">What we do</h2>
+  <p>Westwood Chinese School (WCS) teaches Mandarin Chinese in structured, levelled classes, from kindergarten through AP Chinese. Some students come from Mandarin-speaking homes and work toward reading and writing fluently; others are starting from scratch. Both are welcome, and each has its own track.</p>
+  <p>Language isn’t the only thing on the timetable. Students learn about Chinese holidays, customs and traditions in class, and many stay on for enrichment classes in art, dance, martial arts, math and science. The school year builds up to a Spring Festival celebration and an Annual Performance on the Westwood High School stage.</p>
+  <p>Our language teachers are native Mandarin speakers who adjust lessons to each level. Our aims are simple: help students become fluent and confident in Chinese, give them a real connection to Chinese culture, and help them communicate across cultures.</p>
+</section>
+
+<section class="block" id="principal" aria-labelledby="principal-h">
+  <h2 id="principal-h">From the principal</h2>
+  <div class="cols">
+    <div>
+      <p>Dear parents and students,</p>
+      <p>We are dedicated to high-quality Chinese education, helping students learn one of the world’s oldest and most beautiful languages. Whether you want your child to carry on Chinese culture or to have an advantage in their future career, we offer a full and rich learning experience.</p>
+      <p>Our courses cover the Chinese language, extracurricular activities and traditional culture. We believe that a deeper understanding of the culture helps students not only improve their language skills but also broaden their horizons and communicate across cultures.</p>
+      <p>We welcome every family interested in Chinese language and culture to join our community. Thank you for your trust and support.</p>
+      <p><em>Jieping Li, Principal</em></p>
+    </div>
+    <div lang="zh-Hans">
+      <p>亲爱的家长和学生们，</p>
+      <p>在这里，我们致力于提供高质量的中文教育，帮助学生们掌握这门世界上最古老、最美丽的语言之一。无论您希望您的孩子继承中华文化，还是希望他们在未来的职业生涯中拥有更多的优势，我们都将为您提供全面而丰富的学习体验。</p>
+      <p>我们的课程不仅涵盖中文语言学习，还包括各种课外活动和传统文化的学习。我们相信，通过深入的文化理解，学生们不仅可以提高语言能力，还可以拓宽视野，增强跨文化交流的能力。</p>
+      <p>我们欢迎所有对中文和文化学习感兴趣的家庭加入我们的大家庭。感谢您对威斯伍中文学校的信任和支持。</p>
+      <p><em>校长 李捷萍</em></p>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="team" aria-labelledby="team-h">
+  <h2 id="team-h">School management, {{ people.managementYear }}</h2>
+  <dl class="people">
+    {%- for p in people.management %}
+    <div><dt>{{ p.role }} <span lang="zh-Hans">{{ p.roleZh }}</span></dt><dd>{{ p.name }} <span lang="zh-Hans" class="muted">{{ p.nameZh }}</span></dd></div>
+    {%- endfor %}
+  </dl>
+  <p>The <a href="{{ '/support/#pto' }}">Parent-Teacher Organization</a> runs parent duty, events and fundraising.</p>
+</section>
+
+<section class="block prose" id="nonprofit" aria-labelledby="nonprofit-h">
+  <h2 id="nonprofit-h">Nonprofit status and non-discrimination</h2>
+  <p>The school is supported by Westwood Chinese Society, Inc., a 501(c)(3) tax-exempt nonprofit organization. <a href="{{ '/support/' }}">Donations</a> may be tax-deductible.</p>
+  <p>Westwood Chinese School does not discriminate in providing services to children and their families on the basis of race, religion, cultural heritage, political beliefs, disability or marital status.</p>
+</section>
+
+</div>
+<aside class="aside" aria-label="On this page">
+  <h2>On this page</h2>
+  <ul>
+    <li><a href="#what">What we do</a></li>
+    <li><a href="#principal">From the principal</a></li>
+    <li><a href="#team">School management</a></li>
+    <li><a href="#nonprofit">Nonprofit status</a></li>
+  </ul>
+  <h2>See also</h2>
+  <ul>
+    <li><a href="{{ '/media/' }}">Videos and press</a></li>
+    <li><a href="{{ '/contact/' }}">Contact</a></li>
+  </ul>
+</aside>
+</div>

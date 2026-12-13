@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {%- set pageTitle = (title + " · " + site.name) if title and page.url != "/" else (site.name + " · " + site.nameZh) %}
+  <title>{{ pageTitle }}</title>
+  <meta name="description" content="{{ description or site.description }}">
+  <link rel="canonical" href="{{ site.url }}{{ page.url }}">
+  <meta property="og:title" content="{{ title or site.name }}">
+  <meta property="og:description" content="{{ description or site.description }}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{ site.url }}{{ page.url }}">
+  <meta property="og:image" content="{{ site.url }}/assets/img/group-stairs.jpg">
+  <meta name="theme-color" content="#faf7f2">
+  <link rel="icon" href="{{ '/assets/img/favicon-32.png' }}" sizes="32x32">
+  <link rel="apple-touch-icon" href="{{ '/assets/img/logo-180.png' }}">
+  <link rel="preload" href="{{ '/assets/fonts/source-serif.woff2' }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ '/assets/fonts/plex-sans.woff2' }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ '/assets/css/site.css' }}">
+  <link rel="alternate" type="application/atom+xml" title="WCS news" href="{{ '/news/feed.xml' }}">
+  <script>document.documentElement.classList.add("js")</script>
+  <script src="{{ '/assets/js/site.js' }}" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="topline">
+    <div class="wrap topline-inner">
+      <p>Sundays, September to June, 9:00 – 12:30 at {{ site.location.building }}</p>
+      <p class="topline-links">
+        <a href="{{ site.registrationUrl }}">Register for {{ site.schoolYear }}</a>
+        <a class="topline-email" href="mailto:{{ site.email }}">{{ site.email }}</a>
+      </p>
+    </div>
+  </div>
+
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="{{ '/' }}">
+        <img src="{{ '/assets/img/logo-240.png' }}" alt="" width="56" height="53">
+        <span class="brand-name">
+          <span class="brand-en">Westwood Chinese School</span>
+          <span class="brand-zh" lang="zh-Hans">威斯伍中文学校</span>
+        </span>
+      </a>
+
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="menu-toggle-bars" aria-hidden="true"></span>
+        Menu
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <ul>
+          {%- for item in nav %}
+          {%- set active = page.url == item.url or (item.url != "/" and page.url.startsWith(item.url)) or (item.url == "/about/" and page.url.startsWith("/media/")) %}
+          <li><a href="{{ item.url }}"{% if active %} aria-current="page"{% endif %}>{{ item.label }}<span lang="zh-Hans">{{ item.zh }}</span></a></li>
+          {%- endfor %}
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    {{ content | safe }}
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-grid">
+      <div class="footer-school">
+        <img src="{{ '/assets/img/logo-240.png' }}" alt="Westwood Chinese School seal" width="72" height="68">
+        <p>
+          <strong>{{ site.name }}</strong><br>
+          <span lang="zh-Hans">{{ site.nameZh }}</span>
+        </p>
+        <p class="small">Westwood Chinese School is supported by Westwood Chinese Society, Inc., a 501(c)(3) nonprofit organization. We do not discriminate on the basis of race, religion, cultural heritage, political beliefs, disability or marital status.</p>
+      </div>
+
+      <div>
+        <h2 class="footer-h">Classes meet at</h2>
+        <address>
+          {{ site.location.building }}<br>
+          {{ site.location.street }}<br>
+          {{ site.location.city }}
+        </address>
+        <p><a href="{{ site.location.mapUrl }}">Open in Google Maps</a></p>
+        <h2 class="footer-h">Mail</h2>
+        <address>{{ site.mailing.line1 }}<br>{{ site.mailing.line2 }}</address>
+      </div>
+
+      <div>
+        <h2 class="footer-h">Contact</h2>
+        <p>
+          <a href="mailto:{{ site.email }}">{{ site.email }}</a><br>
+          <a href="tel:{{ site.phoneHref }}">{{ site.phone }}</a>
+        </p>
+        <p class="small">Registration changes: <a href="mailto:{{ site.registrarEmail }}">{{ site.registrarEmail }}</a></p>
+      </div>
+
+      <div>
+        <h2 class="footer-h">More</h2>
+        <ul class="footer-links">
+          <li><a href="{{ '/media/' }}">Videos, photos and press</a></li>
+          <li><a href="{{ '/families/#forms' }}">Forms</a></li>
+          <li><a href="{{ '/support/#pto' }}">PTO</a></li>
+          <li><a href="{{ '/news/feed.xml' }}">News feed (RSS)</a></li>
+          <li><a href="{{ site.social.facebookPhotos }}">Photos on Facebook</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="wrap footer-base">
+      <p>© {{ year }} Westwood Chinese School</p>
+    </div>
+  </footer>
+</body>
+</html>

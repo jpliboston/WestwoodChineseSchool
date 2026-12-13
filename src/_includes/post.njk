@@ -1,0 +1,18 @@
+---
+layout: base.njk
+---
+<header class="page-head">
+  <div class="wrap page-head-inner">
+    <p class="small"><a href="{{ '/news/' }}">Notices</a></p>
+    <h1>{{ title }}</h1>
+    {% if titleZh %}<p class="lede" lang="zh-Hans">{{ titleZh }}</p>{% endif %}
+  </div>
+</header>
+<div class="wrap page-body">
+  <p class="article-meta">Posted <time datetime="{{ page.date | isoDate }}">{{ page.date | longDate }}</time></p>
+  <div class="article-body">
+    {{ content | safe }}
+  </div>
+  <hr>
+  <p><a class="arrow-link" href="{{ '/news/' }}">All notices</a></p>
+</div>

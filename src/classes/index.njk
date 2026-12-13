@@ -1,0 +1,57 @@
+---
+layout: page.njk
+title: Language classes
+titleZh: 中文课程
+lede: "Chinese classes meet every Sunday from 9:00 to 10:30, with AP Chinese and adult Chinese at 10:30. Choose a track by whether your child hears Mandarin at home."
+description: Mandarin classes at Westwood Chinese School for Mandarin-speaking families (Ma Liping textbooks, Kindergarten to Level 9), bilingual classes for non-Mandarin-speaking families, AP Chinese and adult Chinese.
+---
+{% from "class-macros.njk" import classItem %}
+{% include "classes-subnav.njk" %}
+
+<div class="note">
+  <p><strong>Age:</strong> children should be 4 by October 1 to join a kindergarten-level class and must be toilet trained. All other classes, including enrichment, start at age 5. The school may make exceptions.</p>
+</div>
+
+{% set h = classes.language.heritage %}
+<section class="block" id="heritage" aria-labelledby="heritage-h">
+  <h2 id="heritage-h">{{ h.title }} <span class="h-zh" lang="zh-Hans">{{ h.titleZh }}</span></h2>
+  <div class="block-intro">{% for p in h.intro %}<p>{{ p | safe }}</p>{% endfor %}</div>
+  <ul class="levels">
+    {%- for c in h.classes %}
+    <li id="{{ c.id }}">
+      <span>{% if c.book %}<a href="{{ c.book }}">{{ c.name }}</a>{% else %}{{ c.name }}{% endif %}{% if c.who %}<br><span class="meta">Age 4 by Oct 1</span>{% endif %}</span>
+      <span class="meta">{{ c.fee | money }}</span>
+    </li>
+    {%- endfor %}
+  </ul>
+  <p class="small">Level names link to each level’s textbook PDFs on the MLP website, which help if your textbook hasn’t arrived yet. All classes meet 9:00 – 10:30. Bring the textbook fee to your teacher on the first day.</p>
+</section>
+
+{% set b = classes.language.bilingual %}
+<section class="block" id="bilingual" aria-labelledby="bilingual-h">
+  <h2 id="bilingual-h">{{ b.title }} <span class="h-zh" lang="zh-Hans">{{ b.titleZh }}</span></h2>
+  <div class="block-intro">{% for p in b.intro %}<p>{{ p | safe }}</p>{% endfor %}</div>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th scope="col">Class</th><th scope="col">For students who were in</th><th scope="col">Time</th><th scope="col" class="num">Tuition</th></tr></thead>
+      <tbody>
+        {%- for c in b.classes %}
+        <tr id="{{ c.id }}"><th scope="row">{{ c.name }}</th><td>{{ c.who }}</td><td class="time">{{ c.time }}</td><td class="num">{{ c.fee | money }}</td></tr>
+        {%- endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="small">From 2026–2027 the bilingual program is grouped into three levels. Earlier years used Bilingual 1 to Bilingual 8.</p>
+</section>
+
+{% set o = classes.language.other %}
+<section class="block" id="other" aria-labelledby="other-h">
+  <h2 id="other-h">{{ o.title }}</h2>
+  <ul class="class-list">
+    {%- for c in o.classes %}
+    {{ classItem({ id: c.id, name: c.name, nameZh: c.nameZh, who: c.who, about: c.about, sections: [{ time: c.time, fee: c.fee }] }) }}
+    {%- endfor %}
+  </ul>
+</section>
+
+<p><a class="arrow-link" href="{{ site.registrationUrl }}">Register for {{ site.schoolYear }}</a></p>

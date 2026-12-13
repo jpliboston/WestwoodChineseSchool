@@ -1,0 +1,23 @@
+{
+  "_comment": "School management and PTO officers. Update at the start of each school year.",
+  "managementYear": "2026–2027",
+  "management": [
+    { "role": "Principal", "roleZh": "校长", "name": "Jieping Li", "nameZh": "李捷萍" },
+    { "role": "Vice Principal", "roleZh": "副校长", "name": "Jiangdan Lin", "nameZh": "林江丹" },
+    { "role": "Assistant Principal", "roleZh": "校长助理", "name": "Rachel Wang", "nameZh": "王晞" },
+    { "role": "Operations Manager", "roleZh": "运营经理", "name": "Xianli Wang", "nameZh": "王显丽" },
+    { "role": "Technology Manager", "roleZh": "技术经理", "name": "Bin Ji", "nameZh": "计斌" },
+    { "role": "School Assistant", "roleZh": "学校助理", "name": "Yanfei Yang", "nameZh": "杨燕飞" },
+    { "role": "Treasurer", "roleZh": "财务", "name": "Changlin Teng", "nameZh": "滕长林" }
+  ],
+  "ptoContact": { "name": "Aiqin Li", "nameZh": "李爱琴", "email": "aiqin.li@gmail.com" },
+  "pto": [
+    { "role": "President", "names": ["Aiqin Li 李爱琴"] },
+    { "role": "Vice Presidents", "names": ["Hsiaoching Wan 万晓晴", "Wenping Jin 金文平"] },
+    { "role": "Communication Committee", "names": ["Shuzhen (Susan) Xu 徐淑珍", "Qi Li 黎琪"] },
+    { "role": "Activity Committee", "names": ["Feixue Tang 唐飞雪", "Yan Liu 刘严"] },
+    { "role": "Fundraising Committee", "names": ["Zhenhua Sun 孙振华"] },
+    { "role": "Incentive Committee", "names": ["David Fox"] },
+    { "role": "Teachers’ Representative", "names": ["Rumei Dong 董如梅"] }
+  ]
+}

@@ -1,0 +1,21 @@
+---
+permalink: /news/feed.xml
+eleventyExcludeFromCollections: true
+---
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Westwood Chinese School notices</title>
+  <link href="{{ site.url }}/news/feed.xml" rel="self"/>
+  <link href="{{ site.url }}/news/"/>
+  <id>{{ site.url }}/news/</id>
+  <updated>{% for post in collections.news | batch(1) | first %}{{ post.date.toISOString() }}{% endfor %}</updated>
+  {%- for post in collections.news %}
+  <entry>
+    <title>{{ post.data.title }}{% if post.data.titleZh %} / {{ post.data.titleZh }}{% endif %}</title>
+    <link href="{{ site.url }}{{ post.url }}"/>
+    <id>{{ site.url }}{{ post.url }}</id>
+    <updated>{{ post.date.toISOString() }}</updated>
+    <content type="html">{{ post.content }}</content>
+  </entry>
+  {%- endfor %}
+</feed>

@@ -1,0 +1,12 @@
+{
+  "_comment": "Key dates for the current school year. Add every no-school Sunday and event here; the home page and calendar page read from this file. Dates are YYYY-MM-DD.",
+  "year": "2026–2027",
+  "firstDay": "2026-09-13",
+  "lastDay": "2027-06-06",
+  "fullCalendarImage": "",
+  "dates": [
+    { "date": "2026-09-13", "type": "class", "label": "First day of school", "labelZh": "开学第一天" },
+    { "date": "2026-09-20", "type": "closed", "label": "No school (Westwood High School closed)", "labelZh": "停课" },
+    { "date": "2027-06-06", "type": "class", "label": "Last day of school", "labelZh": "最后一次上课" }
+  ]
+}

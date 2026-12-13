@@ -1,0 +1,32 @@
+{
+  "newspapers": [
+    { "title": "2026, issue 1", "url": "https://www.westwoodcs.org/wp-content/uploads/2026/01/YouthNewsletter-202601.pdf" },
+    { "title": "2018, April issue", "url": "https://www.westwoodcs.org/wp-content/uploads/2018/04/WCS-Newspaper-April-2018-Release.pdf" },
+    { "title": "2018, release 3", "url": "https://www.westwoodcs.org/wp-content/uploads/2018/04/Release-3.pdf" },
+    { "title": "2018, March issue", "url": "https://www.westwoodcs.org/wp-content/uploads/2018/03/wcs_newspaper_2018.03.01.pdf" },
+    { "title": "2017, December issue", "url": "https://www.westwoodcs.org/wp-content/uploads/2017/12/WCS_News_Paper_2017.12.pdf" }
+  ],
+  "press": [
+    { "date": "2023-01-22", "title": "Westwood Chinese School holds a Spring Festival for Chinese New Year", "outlet": "Westwood Minute", "url": "https://westwoodminute.town.news/g/westwood-ma/n/140889/photo-gallery-westwood-chinese-community-holds-spring-festival-chinese-new", "pdf": "https://www.westwoodcs.org/wp-content/uploads/2023/01/2023.01.22-Westwood-Minute.pdf" },
+    { "date": "2017-05-17", "title": "Westwood Chinese School annual performance", "outlet": "Wicked Local", "pdf": "https://www.westwoodcs.org/wp-content/uploads/2017/07/2017.05.13-Wicked-Local.pdf" },
+    { "date": "2013-05-11", "title": "Chinese Cultural Night in Westwood", "outlet": "Hometown Weekly", "pdf": "https://www.westwoodcs.org/Media/News/2013.05.18%206th%20Chinese%20Cultural%20Night.pdf" },
+    { "date": "2013-05-11", "title": "Dragon dance, mask changing and Shaolin kung fu: highlights from the 2013 Westwood Chinese Cultural Night", "outlet": "波士顿华人双语网 Bostonese", "pdf": "https://www.westwoodcs.org/Media/News/2013%20Westwood%20Chinese%20Cultural%20Night%20_%20bostonese.pdf" },
+    { "date": "2013-04-03", "title": "Medfield afterschool program studies different cultures", "outlet": "Hometown Weekly", "pdf": "https://www.westwoodcs.org/wp-content/uploads/2013/04/2013.04.23-Medfield-Afterschool-Program-studies-different-cultures.pdf" },
+    { "date": "2013-03-23", "title": "童真稚情，欢歌笑语飞满天", "outlet": "侨报 China Press", "pdf": "https://www.westwoodcs.org/wp-content/uploads/2013/03/2013.03.23-QiaoBao.pdf" },
+    { "date": "2013-03-19", "title": "威斯伍中文学校春节联欢“欢天喜地过大年”", "outlet": "波士顿华人双语网 Bostonese", "pdf": "https://www.westwoodcs.org/wp-content/uploads/2013/03/2013.03.19-bostonese.pdf" },
+    { "date": "2012-12-07", "title": "Connecting with Chinese language and culture at Westwood school", "outlet": "Westwood Press", "pdf": "https://www.westwoodcs.org/wp-content/uploads/2013/03/2012.12.07-Westwood-Press.pdf" }
+  ],
+  "videos": [
+    { "year": 2024, "title": "Annual Performance", "titleZh": "年度汇演", "ids": ["jyPQ_fIK3VA"] },
+    { "year": 2023, "title": "Annual Performance", "titleZh": "年度汇演", "ids": ["u-R4NacRBi0"] },
+    { "year": 2019, "title": "Annual Performance", "titleZh": "年度汇演", "ids": ["ou_kiOYNKvI","NSbnnLTWEbE","tmtM8wB6dGI","PakC2YDTABw","c3GaMVIi3AE","GKeqbJr434I","JiGCjPjZHIo","TQIFx4FoH6A"] },
+    { "year": 2019, "title": "New Year Gala", "titleZh": "新年晚会", "ids": ["vac0XhpO-oU","7ECfJ4N74h4"] },
+    { "year": 2017, "title": "Annual Performance", "titleZh": "年度表演", "ids": ["2xX2vAQtWRs"] },
+    { "year": 2016, "title": "Spring Festival Celebration", "titleZh": "庆祝春节", "ids": ["nRSUlY29aqI"] },
+    { "year": 2015, "title": "Spring Festival Celebration", "titleZh": "庆祝春节", "ids": ["YHVYcYK9M5s","MvmBK4MqLd8","Ts1CG2IyxOg","gpn-egVAoLg","LA-CKosHjj0","N_zzpw8GMrs","mhpPh5_2IFY","ez_P8RSXwCA","ZycnUGQPCkk","Azl02THftKk","BGdJN9GgOoo","al1_r-Rvi5Y"] },
+    { "year": 2014, "title": "Emily at the New England regional speech contest, age 8", "titleZh": "中文演讲比赛", "ids": ["EcvOZDYYUdk"] },
+    { "year": 2014, "title": "Spring Festival Celebration", "titleZh": "庆祝春节", "ids": ["jk2NSCrpDIA","p3iQmOaFCwk","9w9oOEsOtzk","llS6XUHiDSE","O8GNq_MD2T0","-UCbc1Ixi-w","FKh6PdAZTk4","aNRohtiPANs","4N-jozzBzoc","0DarA4L_6JY","jEQ3IvIflIg","8byLwn53FgU","YFE7YhjGl_U"] },
+    { "year": 2013, "title": "Spring Festival Celebration", "titleZh": "庆祝春节", "ids": ["jarYL4vJ8bQ","4ESvRyAOvF0"] },
+    { "year": 2013, "title": "Needham Spring Festival Gala: dance, martial arts and yo-yo", "titleZh": "尼德姆春节晚会", "ids": ["A_zh4YOj0Rs","Dse1M5dYNVY","l8f0R3SaSYc"] }
+  ]
+}

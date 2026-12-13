@@ -1,0 +1,60 @@
+---
+layout: page.njk
+title: Support the school
+titleZh: 捐款与支持
+permalink: /support/
+lede: "Donations pay for teaching resources, student opportunities, and cultural and community events. Westwood Chinese Society, Inc. is a 501(c)(3) nonprofit, so gifts may be tax-deductible."
+---
+<div class="with-aside">
+<div>
+
+<section class="block" id="donate" aria-labelledby="donate-h">
+  <h2 id="donate-h">Donate</h2>
+  <p class="block-intro">Any amount helps. Gifts go to Westwood Chinese Society, Inc., which supports Westwood Chinese School programs.</p>
+  <ul class="pay">
+    <li><strong>Online</strong> <span><a href="{{ site.social.donateOnline }}">Donate through Zeffy</a>. You’ll get an automatic confirmation and, where applicable, a tax receipt. Zeffy may suggest an optional tip at checkout; you can change it to $0.</span></li>
+    <li><strong>Zelle</strong> <span><code>westwoodchinesesociety@gmail.com</code><br>Recipient: Westwood Chinese Society, Inc.</span></li>
+    <li><strong>Check</strong> <span>Payable to <em>Westwood Chinese Society, Inc.</em><br>{{ site.mailing.line1 }}, {{ site.mailing.line2 }}</span></li>
+  </ul>
+  <p lang="zh-Hans" class="muted">您的捐款将支持 Westwood Chinese Society, Inc. 开展与 Westwood 中文学校相关的教育和文化项目。Westwood Chinese Society, Inc. 是 501(c)(3) 免税非营利组织，捐款可能享有税务抵扣资格。</p>
+</section>
+
+<section class="block" id="volunteer" aria-labelledby="volunteer-h">
+  <h2 id="volunteer-h">Volunteer</h2>
+  <div class="prose">
+    <p>If you can help with teaching, event planning, cultural activities or administration, we would be glad to hear from you. Stop by the front desk on a Sunday or email <a href="mailto:{{ site.email }}">{{ site.email }}</a>.</p>
+    <p>You can also help by coming to our performances and celebrations, and by telling friends and neighbors about the school.</p>
+  </div>
+</section>
+
+<section class="block" id="pto" aria-labelledby="pto-h">
+  <h2 id="pto-h">Parent-Teacher Organization <span class="h-zh" lang="zh-Hans">家长会</span></h2>
+  <div class="cols">
+    <div>
+      <p>The PTO is run by parent volunteers. It supports the school’s teaching, builds a close-knit Chinese community, and gives students more contact with Chinese culture. It organizes <a href="{{ '/families/#parent-duty' }}">parent duty</a>, school events and fundraising.</p>
+      <p>Find us at the front desk on Sundays, or email {{ people.ptoContact.name }} at <a href="mailto:{{ people.ptoContact.email }}">{{ people.ptoContact.email }}</a>.</p>
+    </div>
+    <div lang="zh-Hans">
+      <p>我们是一个以学生家长为志愿者的组织，其成立的目的是支持WCS的教学目标，丰富和促进WCS学生学习中国文化，同时营造强大而有凝聚力的华人社区。欢迎更多热心的家长加入我们！</p>
+      <p>请周日到前台联系我们，或发电子邮件给{{ people.ptoContact.nameZh }}：<a href="mailto:{{ people.ptoContact.email }}">{{ people.ptoContact.email }}</a>。</p>
+    </div>
+  </div>
+  <h3>Officers</h3>
+  <dl class="people">
+    {%- for p in people.pto %}
+    <div><dt>{{ p.role }}</dt><dd>{{ p.names | join(", ") }}</dd></div>
+    {%- endfor %}
+  </dl>
+</section>
+
+</div>
+<aside class="aside" aria-label="On this page">
+  <h2>On this page</h2>
+  <ul>
+    <li><a href="#donate">Donate</a></li>
+    <li><a href="#volunteer">Volunteer</a></li>
+    <li><a href="#pto">PTO</a></li>
+  </ul>
+  <p><a class="btn btn-seal" href="{{ site.social.donateOnline }}">Donate online</a></p>
+</aside>
+</div>

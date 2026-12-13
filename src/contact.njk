@@ -1,0 +1,34 @@
+---
+layout: page.njk
+title: Contact
+titleZh: 联系我们
+permalink: /contact/
+lede: "Questions about classes, placement or registration go to the school office email."
+---
+<div class="cols">
+  <div>
+    <dl class="facts">
+      <dt>Email</dt>
+      <dd><a href="mailto:{{ site.email }}">{{ site.email }}</a></dd>
+      <dt>Phone</dt>
+      <dd><a href="tel:{{ site.phoneHref }}">{{ site.phone }}</a><br><span class="small">{{ site.principal.name }}, Principal <span lang="zh-Hans">{{ site.principal.nameZh }} 校长</span></span></dd>
+      <dt>Registration changes</dt>
+      <dd><a href="mailto:{{ site.registrarEmail }}">{{ site.registrarEmail }}</a></dd>
+      <dt>Payments</dt>
+      <dd><a href="mailto:{{ site.paymentsEmail }}">{{ site.paymentsEmail }}</a></dd>
+      <dt>PTO</dt>
+      <dd><a href="mailto:{{ people.ptoContact.email }}">{{ people.ptoContact.email }}</a></dd>
+      <dt>Mailing address</dt>
+      <dd>{{ site.mailing.line1 }}<br>{{ site.mailing.line2 }}</dd>
+    </dl>
+  </div>
+  <div>
+    <h2>Where we meet</h2>
+    <address class="place" style="display:block; font-family: var(--serif); font-size: 1.35rem; line-height: 1.35; margin-bottom: var(--s1)">
+      {{ site.location.building }}<br>{{ site.location.street }}<br>{{ site.location.city }}
+    </address>
+    <p>Sundays, September to June, 9:00 am – 12:30 pm.</p>
+    <p>{{ site.location.directions }}</p>
+    <p><a class="arrow-link" href="{{ site.location.mapUrl }}">Open in Google Maps</a></p>
+  </div>
+</div>
