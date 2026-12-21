@@ -90,7 +90,7 @@ test("records a registration, recalculates fees and emails the family and school
   assert.equal(mails.length, 2);
   assert.equal(mails[0].to, "mei@example.com");
   assert.match(mails[0].htmlBody, /WCS-2627-0001/);
-  assert.equal(mails[1].to, "westwoodcs.help@gmail.com");
+  assert.equal(mails[1].to, "help@westwoodcs.org");
 });
 
 test("ids count up", () => {

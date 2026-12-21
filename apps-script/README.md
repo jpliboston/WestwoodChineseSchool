@@ -50,7 +50,7 @@ a personal one, so the sheet and the emails stay with the school.
    | Property | Value |
    | --- | --- |
    | `SITE_URL` | The website's address with no slash at the end, e.g. `https://jpliboston.github.io/WestwoodChineseSchool`, and later `https://www.westwoodcs.org` |
-   | `SCHOOL_EMAIL` | The address that gets a copy of each registration and receives families' replies, e.g. `westwoodcs.help@gmail.com` |
+   | `SCHOOL_EMAIL` | The address that gets a copy of each registration and receives families' replies, e.g. `help@westwoodcs.org` |
 
 6. **Publish it.** Click **Deploy → New deployment**, choose the type
    **Web app**, and set:

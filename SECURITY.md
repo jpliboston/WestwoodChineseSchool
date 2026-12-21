@@ -5,7 +5,7 @@ about a security problem with the website and how families' registration details
 
 ## Reporting a problem
 
-Please report a security problem privately by email to **westwoodcs.help@gmail.com**, with
+Please report a security problem privately by email to **help@westwoodcs.org**, with
 "Security" in the subject line. Don't open a public GitHub issue for it.
 
 It helps to include what you found, the page or address involved, and the steps to see it.

@@ -22,7 +22,7 @@ function siteUrl_() {
 }
 // Receives a copy of every registration and is the reply-to for family emails.
 function schoolEmail_() {
-  return setting_("SCHOOL_EMAIL", "westwoodcs.help@gmail.com");
+  return setting_("SCHOOL_EMAIL", "help@westwoodcs.org");
 }
 
 var SHEETS = {

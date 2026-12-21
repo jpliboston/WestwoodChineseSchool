@@ -29,7 +29,7 @@ Problems found on the current WordPress site and how the new site handles each o
 | Classes described on the site but not on this year's form: Calligraphy, Hulusi, ACSL Elementary/Junior, English Writing, Tai Chi. | Left out of this year's listings. Their text is kept in git history. |
 | Classes on the form with no description: Chess, Singapore Math, Chinese Study Corner. | Listed with time and fee; **descriptions needed.** |
 | PTO "Treasurer" heading has no name. | Omitted. |
-| Three different general contact emails (`westwoodcs.help@gmail.com`, `contact@westwoodcs.org`, `registrar@westwoodcs.org`). | `westwoodcs.help@gmail.com` for general questions, `registrar@` for registration changes. **Please confirm.** |
+| Three different general contact emails (`westwoodcs.help@gmail.com`, `contact@westwoodcs.org`, `registrar@westwoodcs.org`). | `help@westwoodcs.org` for general questions, `registrar@westwoodcs.org` for registration changes (confirmed). |
 | Chinese name written as both 威斯伍 and 西木. | 威斯伍 throughout. |
 
 ## Technical and usability problems
@@ -47,7 +47,7 @@ Problems found on the current WordPress site and how the new site handles each o
 
 1. ~~2026–2027 calendar~~ (added).
 2. ~~Descriptions for Chess, Singapore Math, Chinese Study Corner~~ (drafted; teacher names can be added).
-3. Confirmation of the **kindergarten minimum age**, the **web programming class name**, and which **contact email** to publish.
+3. Confirmation of the **kindergarten minimum age** and the **web programming class name**.
 4. Where **Chinese dance** meets this year.
 5. Any **newer photos** (ideally 1600px or wider) you have permission to use. The site uses photos from the existing gallery, which are only 750px wide.
 6. Older notices (before 2026) are not migrated. Say if you want any of them.
