@@ -13,7 +13,10 @@ the school owns. The script:
   **Students** sheet, with a registration ID such as `WCS-2627-0001`;
 - emails the family a confirmation with their total and payment steps, and
   sends a copy to the school;
-- adds newsletter sign-ups to the **Newsletter** sheet (each email once);
+- adds newsletter sign-ups to the **Newsletter** sheet (each email once), and
+  every 15 minutes emails subscribers any notice that staff ticked **Email this
+  notice to newsletter subscribers** in the site editor (progress in the
+  **Newsletter sends** tab; every email has an unsubscribe link);
 - adds volunteer and teacher sign-ups to the **Volunteers** sheet, emails the
   school (reply goes straight to the volunteer) and sends the volunteer a
   thank-you copy.
@@ -41,16 +44,18 @@ a personal one, so the sheet and the emails stay with the school.
      manifest file in editor**, go back to the editor, open
      `appsscript.json` and replace it with [`appsscript.json`](appsscript.json).
    - Click **Save**.
-4. **Create the tabs.** At the top of the editor, choose the `setup`
-   function and click **Run**. Google asks for permission the first time:
-   choose the school account, then **Advanced → Go to (project name)** →
-   **Allow**. The sheet now has Registrations, Students, Newsletter and Volunteers tabs.
+4. **Create the tabs and the timer.** At the top of the editor, choose the
+   `setup` function and click **Run**. Google asks for permission the first
+   time: choose the school account, then **Advanced → Go to (project name)** →
+   **Allow**. The sheet now has Registrations, Students, Newsletter,
+   Newsletter sends and Volunteers tabs, and **Triggers** (the clock icon on
+   the left) shows `sendNewsletters` running every 15 minutes.
 5. **Settings.** In **Project Settings → Script properties**, add:
 
    | Property | Value |
    | --- | --- |
    | `SITE_URL` | The website's address with no slash at the end, e.g. `https://jpliboston.github.io/WestwoodChineseSchool`, and later `https://www.westwoodcs.org` |
-   | `SCHOOL_EMAIL` | The address that gets a copy of each registration and receives families' replies, e.g. `westwoodcs.help@gmail.com` |
+   | `SCHOOL_EMAIL` | The address that gets a copy of each registration and receives families' replies, e.g. `help@westwoodcs.org` |
 
 6. **Publish it.** Click **Deploy → New deployment**, choose the type
    **Web app**, and set:
@@ -69,13 +74,32 @@ a personal one, so the sheet and the emails stay with the school.
 “Anyone” only means anyone can *send* a form to the script. Nobody can read
 the sheet unless you share it.
 
+## Turning on newsletter emails (for a sheet set up before December 21, 2026)
+
+If the sheet was set up before newsletter sending was added:
+
+1. In the script editor, replace `Code.gs` and `appsscript.json` with the
+   new versions from this folder. Save.
+2. Choose `setup` and click **Run**. Google asks for permission again,
+   because the script now also needs to run on a timer: allow it.
+3. Check **Triggers** (clock icon) lists `sendNewsletters`, every 15 minutes.
+4. **Deploy → Manage deployments → (pencil) → Version: New version →
+   Deploy**, so the website's unsubscribe button works. The web app URL stays
+   the same.
+5. Test: subscribe your own email on the website, post a short notice with
+   **Email this notice to newsletter subscribers** ticked, and wait for it.
+   Try its unsubscribe link too.
+
 ## Every year
 
 - Update **Classes and fees** (including the fee deadline) and the school year
   on the website first.
-- Make a fresh copy of the sheet for the new year if you like (File → Make a
-  copy copies the script too; then repeat steps 5–7 in the copy). Or keep one
-  sheet: registration IDs restart for each school year (`WCS-2728-0001`).
+- Keeping one sheet is simplest: registration IDs restart for each school
+  year (`WCS-2728-0001`), and the newsletter list carries on.
+- If you do make a fresh copy for the new year (File → Make a copy copies the
+  script too), run `setup` in the copy, repeat steps 5–7, and **delete the
+  timer in the old sheet's script** (Triggers → ⋮ → Delete), or subscribers
+  get every notice twice. Copy the Newsletter tab across too.
 
 ## Changing the code
 
@@ -95,6 +119,11 @@ environment (`tests/apps-script.test.js`).
   column; ask them to check spam, or forward them the details.
 - **“I need to change a class.”** Edit the Students row and email them the new
   total; the sheet is the record.
+- **“I didn’t get the notice email.”** Check they’re in the Newsletter tab
+  with nothing in **Unsubscribed**, and ask them to check spam and add the
+  school address to their contacts.
+- **“Please take me off the list.”** Type today’s date in their
+  **Unsubscribed** cell.
 
 ## If confirmation emails stop sending
 

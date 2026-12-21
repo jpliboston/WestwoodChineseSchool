@@ -5,6 +5,8 @@
  * school owns. The website posts registrations and newsletter sign-ups here;
  * this script checks them, recalculates every fee itself (it never trusts the
  * browser's numbers), saves them to the sheet and emails a confirmation.
+ * Every 15 minutes it also emails newsletter subscribers any notice that staff
+ * ticked "Email this notice to newsletter subscribers" (see sendNewsletters).
  *
  * Setup instructions: apps-script/README.md
  */
@@ -22,7 +24,7 @@ function siteUrl_() {
 }
 // Receives a copy of every registration and is the reply-to for family emails.
 function schoolEmail_() {
-  return setting_("SCHOOL_EMAIL", "westwoodcs.help@gmail.com");
+  return setting_("SCHOOL_EMAIL", "help@westwoodcs.org");
 }
 
 var SHEETS = {
@@ -48,7 +50,11 @@ var SHEETS = {
   },
   subscribers: {
     name: "Newsletter",
-    headers: ["Received", "Email", "Name", "Source"],
+    headers: ["Received", "Email", "Name", "Source", "Unsubscribed"],
+  },
+  sends: {
+    name: "Newsletter sends",
+    headers: ["Notice", "Title", "Started", "Emails sent", "Finished", "Next subscriber row"],
   },
   volunteers: {
     name: "Volunteers",
@@ -102,6 +108,7 @@ function doPost(e) {
     if (data.website) return json_({ ok: true });
 
     if (data.action === "subscribe") return json_(subscribe_(data));
+    if (data.action === "unsubscribe") return json_(unsubscribe_(data));
     if (data.action === "register") return json_(register_(data));
     if (data.action === "volunteer") return json_(volunteer_(data));
     return json_({ ok: false, error: "Unknown request." });
@@ -127,19 +134,204 @@ function subscribe_(data) {
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    var sheet = sheet_(SHEETS.subscribers);
-    var last = sheet.getLastRow();
-    if (last > 1) {
-      var existing = sheet.getRange(2, 2, last - 1, 1).getValues();
-      for (var i = 0; i < existing.length; i++) {
-        if (String(existing[i][0]).toLowerCase() === email) return { ok: true, already: true };
+    var sheet = subscriberSheet_();
+    var row = findSubscriber_(sheet, email);
+    if (row) {
+      // Signing up again after unsubscribing puts them back on the list.
+      if (sheet.getRange(row, 5).getValue()) {
+        sheet.getRange(row, 5).setValue("");
+        return { ok: true };
       }
+      return { ok: true, already: true };
     }
-    sheet.appendRow([new Date(), email, clean_(data.name, 100), clean_(data.source, 50) || "website"]);
+    sheet.appendRow([new Date(), email, clean_(data.name, 100), clean_(data.source, 50) || "website", ""]);
   } finally {
     lock.releaseLock();
   }
   return { ok: true };
+}
+
+function unsubscribe_(data) {
+  var email = clean_(data.email, 200).toLowerCase();
+  if (!isEmail_(email) || String(data.token || "") !== unsubscribeToken_(email)) {
+    return { ok: false, error: "This unsubscribe link isn’t valid. Please email " + schoolEmail_() + " and we’ll take you off the list." };
+  }
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var sheet = subscriberSheet_();
+    var row = findSubscriber_(sheet, email);
+    if (row && !sheet.getRange(row, 5).getValue()) sheet.getRange(row, 5).setValue(new Date());
+  } finally {
+    lock.releaseLock();
+  }
+  return { ok: true };
+}
+
+// The Newsletter tab, with the Unsubscribed column added if the sheet was made
+// before that column existed.
+function subscriberSheet_() {
+  var sheet = sheet_(SHEETS.subscribers);
+  if (!sheet.getRange(1, 5).getValue()) sheet.getRange(1, 5).setValue("Unsubscribed");
+  return sheet;
+}
+
+function findSubscriber_(sheet, email) {
+  var last = sheet.getLastRow();
+  if (last < 2) return 0;
+  var emails = sheet.getRange(2, 2, last - 1, 1).getValues();
+  for (var i = 0; i < emails.length; i++) {
+    if (String(emails[i][0]).trim().toLowerCase() === email) return i + 2;
+  }
+  return 0;
+}
+
+// A code in each unsubscribe link, so nobody can unsubscribe someone else.
+function unsubscribeToken_(email) {
+  var props = PropertiesService.getScriptProperties();
+  var secret = props.getProperty("NEWSLETTER_SECRET");
+  if (!secret) {
+    secret = Utilities.getUuid() + Utilities.getUuid();
+    props.setProperty("NEWSLETTER_SECRET", secret);
+  }
+  var sig = Utilities.computeHmacSha256Signature(String(email).toLowerCase(), secret);
+  return Utilities.base64EncodeWebSafe(sig).replace(/=+$/, "").slice(0, 24);
+}
+
+// ---------- Sending notices to subscribers ----------
+
+// Notices older than this are never sent, even if ticked (for example if
+// someone ticks the box on an old notice by mistake).
+var NEWSLETTER_MAX_AGE_DAYS = 14;
+// Daily emails kept back for registration and volunteer confirmations.
+var NEWSLETTER_QUOTA_RESERVE = 20;
+// Stop well before Apps Script's 6-minute limit; the next run carries on.
+var NEWSLETTER_TIME_LIMIT_MS = 4.5 * 60 * 1000;
+
+/**
+ * Runs every 15 minutes (setup() creates the timer). Loads the ticked notices
+ * from the live site, and emails each subscriber every notice they haven't
+ * had yet. Progress is kept in the "Newsletter sends" tab, so if Google's daily
+ * email limit is reached it simply carries on the next day.
+ */
+function sendNewsletters() {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(1000)) return; // the previous run is still going
+  try {
+    var res = UrlFetchApp.fetch(siteUrl_() + "/assets/newsletter.json?t=" + Date.now(), { muteHttpExceptions: true });
+    if (res.getResponseCode() !== 200) {
+      console.warn("Could not load newsletter.json: HTTP " + res.getResponseCode());
+      return;
+    }
+    var notices = JSON.parse(res.getContentText()).notices || [];
+    var today = Utilities.formatDate(new Date(), "America/New_York", "yyyy-MM-dd");
+    var oldest = daysBefore_(today, NEWSLETTER_MAX_AGE_DAYS);
+    var started = Date.now();
+    // Oldest first, so notices go out in the order they were posted.
+    notices.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    for (var i = 0; i < notices.length; i++) {
+      var n = notices[i];
+      if (!n || !n.id || !n.title || n.date < oldest || n.date > today) continue;
+      if (!sendNotice_(n, started)) break; // out of time or out of email quota
+    }
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// Returns false if it had to stop early.
+function sendNotice_(notice, started) {
+  var log = sheet_(SHEETS.sends);
+  var logRow = 0;
+  var last = log.getLastRow();
+  if (last > 1) {
+    var ids = log.getRange(2, 1, last - 1, 1).getValues();
+    for (var i = 0; i < ids.length; i++) if (String(ids[i][0]) === notice.id) logRow = i + 2;
+  }
+  if (logRow && log.getRange(logRow, 5).getValue()) return true; // already finished
+
+  var subs = subscriberSheet_();
+  if (!logRow) {
+    log.appendRow([notice.id, clean_(notice.title, 200), new Date(), 0, "", 2]);
+    logRow = log.getLastRow();
+    // One copy to the school, as a record that it went out.
+    try {
+      MailApp.sendEmail({
+        to: schoolEmail_(),
+        name: "WCS website",
+        subject: "Sending to subscribers: " + notice.title,
+        htmlBody: "<p>This notice is being emailed to the newsletter subscribers now. Progress is in the “Newsletter sends” tab of the registration sheet.</p><hr>" +
+          noticeHtml_(notice, ""),
+      });
+    } catch (err) {
+      console.warn("School copy of the newsletter failed: " + err);
+    }
+  }
+
+  var sent = Number(log.getRange(logRow, 4).getValue()) || 0;
+  var next = Number(log.getRange(logRow, 6).getValue()) || 2;
+  var lastSub = subs.getLastRow();
+  var done = true;
+  for (var r = next; r <= lastSub; r++) {
+    if (Date.now() - started > NEWSLETTER_TIME_LIMIT_MS || MailApp.getRemainingDailyQuota() <= NEWSLETTER_QUOTA_RESERVE) {
+      next = r;
+      done = false;
+      break;
+    }
+    var row = subs.getRange(r, 2, 1, 4).getValues()[0]; // Email, Name, Source, Unsubscribed
+    var email = String(row[0]).trim().toLowerCase();
+    next = r + 1;
+    if (!isEmail_(email) || row[3]) continue;
+    try {
+      MailApp.sendEmail({
+        to: email,
+        replyTo: schoolEmail_(),
+        name: "Westwood Chinese School",
+        subject: notice.title + (notice.titleZh ? " · " + notice.titleZh : ""),
+        htmlBody: noticeHtml_(notice, siteUrl_() + "/unsubscribe/?e=" + encodeURIComponent(email) + "&t=" + unsubscribeToken_(email)),
+      });
+      sent++;
+    } catch (err) {
+      // Usually the daily limit. Try this subscriber again next time.
+      console.warn("Newsletter email failed: " + err);
+      next = r;
+      done = false;
+      break;
+    }
+    if (sent % 20 === 0) {
+      log.getRange(logRow, 4).setValue(sent);
+      log.getRange(logRow, 6).setValue(next);
+    }
+  }
+  log.getRange(logRow, 4).setValue(sent);
+  log.getRange(logRow, 6).setValue(next);
+  if (done) log.getRange(logRow, 5).setValue(new Date());
+  return done;
+}
+
+function noticeHtml_(notice, unsubscribeUrl) {
+  var site = siteUrl_();
+  // Links and pictures in the notice point at the site, e.g. /assets/img/x.jpg.
+  var body = String(notice.html || "").replace(/(\s(?:src|href))="\/(?!\/)/g, '$1="' + site + "/");
+  var url = site + notice.url;
+  return "<div style='font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#1f1c1a;max-width:620px'>" +
+    "<p style='color:#b3171c;font-weight:bold;margin:0 0 4px'>Westwood Chinese School · 威斯伍中文学校</p>" +
+    "<h1 style='font-family:Georgia,serif;font-size:24px;line-height:1.25;margin:0 0 4px'>" + esc_(notice.title) + "</h1>" +
+    (notice.titleZh ? "<p style='font-size:18px;margin:0 0 4px'>" + esc_(notice.titleZh) + "</p>" : "") +
+    "<p style='color:#57504a;margin:0 0 16px'>" + longDate_(notice.date) + "</p>" +
+    "<div>" + body.replace(/<img /g, "<img style='max-width:100%;height:auto' ") + "</div>" +
+    "<p style='margin-top:24px'><a href='" + esc_(url) + "'>Read this notice on the website</a></p>" +
+    "<hr style='border:0;border-top:1px solid #ddd3c4;margin:24px 0 12px'>" +
+    "<p style='font-size:13px;color:#57504a'>You get this email because you signed up for school notices on the Westwood Chinese School website. " +
+    "Reply to this email to reach the school." +
+    (unsubscribeUrl ? " <a href='" + esc_(unsubscribeUrl) + "'>Unsubscribe</a> · <a href='" + esc_(unsubscribeUrl) + "'>退订</a>" : "") +
+    "</p></div>";
+}
+
+function daysBefore_(iso, days) {
+  var d = new Date(iso + "T12:00:00Z");
+  d.setUTCDate(d.getUTCDate() - days);
+  return d.toISOString().slice(0, 10);
 }
 
 // ---------- Volunteers and teachers ----------
@@ -438,12 +630,19 @@ function sheet_(def) {
   return sheet;
 }
 
-// Run once from the editor to create the tabs.
+// Run from the editor after pasting in new code: creates any missing tabs and
+// the 15-minute timer that sends notices to subscribers. Safe to run again.
 function setup() {
   sheet_(SHEETS.families);
   sheet_(SHEETS.students);
-  sheet_(SHEETS.subscribers);
+  subscriberSheet_();
+  sheet_(SHEETS.sends);
   sheet_(SHEETS.volunteers);
+  var triggers = ScriptApp.getProjectTriggers();
+  for (var i = 0; i < triggers.length; i++) {
+    if (triggers[i].getHandlerFunction() === "sendNewsletters") return;
+  }
+  ScriptApp.newTrigger("sendNewsletters").timeBased().everyMinutes(15).create();
 }
 
 function clean_(v, max) {

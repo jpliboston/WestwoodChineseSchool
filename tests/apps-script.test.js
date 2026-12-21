@@ -5,10 +5,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
+import { createHmac, randomUUID } from "node:crypto";
 
 const catalogText = readFileSync("_site/assets/registration-data.json", "utf8");
 
-function load({ today = "2026-12-13", mailFails = false } = {}) {
+function load({ today = "2026-12-13", mailFails = false, newsletter = { notices: [] }, quota = 100 } = {}) {
   const sheets = {};
   const mails = [];
   const props = {};
@@ -20,15 +21,36 @@ function load({ today = "2026-12-13", mailFails = false } = {}) {
         setProperty: (k, v) => { props[k] = v; },
       }),
     },
-    LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+    LockService: { getScriptLock: () => ({ waitLock() {}, tryLock: () => true, releaseLock() {} }) },
     CacheService: { getScriptCache: () => ({ get: () => null, put() {} }) },
-    UrlFetchApp: { fetch: () => ({ getResponseCode: () => 200, getContentText: () => catalogText }) },
-    Utilities: { formatDate: () => today },
+    UrlFetchApp: {
+      fetch: (url) => ({
+        getResponseCode: () => 200,
+        getContentText: () => (/newsletter\.json/.test(url) ? JSON.stringify(newsletter) : catalogText),
+      }),
+    },
+    Utilities: {
+      formatDate: () => today,
+      getUuid: () => randomUUID(),
+      computeHmacSha256Signature: (value, key) => [...createHmac("sha256", key).update(value).digest()],
+      base64EncodeWebSafe: (bytes) => Buffer.from(bytes).toString("base64url"),
+    },
+    ScriptApp: {
+      triggers: [],
+      getProjectTriggers() { return this.triggers.map((h) => ({ getHandlerFunction: () => h })); },
+      newTrigger(h) {
+        const t = this;
+        return { timeBased: () => ({ everyMinutes: () => ({ create: () => t.triggers.push(h) }) }) };
+      },
+    },
     MailApp: {
       sendEmail: (m) => {
-        if (mailFails) throw new Error("Service invoked too many times for one day: email.");
+        if (mailFails || quota <= 0) throw new Error("Service invoked too many times for one day: email.");
+        quota--;
         mails.push(m);
       },
+      getRemainingDailyQuota: () => quota,
+      setQuota: (q) => { quota = q; },
     },
     ContentService: {
       MimeType: { JSON: "json" },
@@ -43,11 +65,15 @@ function load({ today = "2026-12-13", mailFails = false } = {}) {
             rows,
             appendRow: (r) => rows.push(r),
             setFrozenRows() {},
-            getRange: (r, c, nr) => ({
+            getRange: (r, c, nr, nc) => ({
               setFontWeight() {},
               getValue: () => rows[r - 1][c - 1],
               setValue: (v) => { rows[r - 1][c - 1] = v; },
-              getValues: () => rows.slice(r - 1, r - 1 + nr).map((row) => [row[c - 1]]),
+              getValues: () => rows.slice(r - 1, r - 1 + (nr || 1)).map((row) => {
+                const out = row.slice(c - 1, c - 1 + (nc || 1));
+                while (out.length < (nc || 1)) out.push("");
+                return out;
+              }),
             }),
             getLastRow: () => rows.length,
           });
@@ -90,7 +116,7 @@ test("records a registration, recalculates fees and emails the family and school
   assert.equal(mails.length, 2);
   assert.equal(mails[0].to, "mei@example.com");
   assert.match(mails[0].htmlBody, /WCS-2627-0001/);
-  assert.equal(mails[1].to, "westwoodcs.help@gmail.com");
+  assert.equal(mails[1].to, "help@westwoodcs.org");
 });
 
 test("ids count up", () => {
@@ -242,4 +268,112 @@ test("a failed volunteer email still saves the sign-up", () => {
   assert.equal(res.ok, true);
   assert.equal(res.emailSent, false);
   assert.equal(sheets.Volunteers.rows[1][1], "New (email not sent)");
+});
+
+// ---------- Newsletter sending ----------
+
+const notice = (extra = {}) => ({
+  id: "/news/no-school-december-27-2026/",
+  url: "/news/no-school-december-27-2026/",
+  title: "No school on December 27",
+  titleZh: "12月27日停课",
+  date: "2026-12-12",
+  html: '<p>Enjoy the break.</p><p><img src="/assets/img/news/flyer.jpg" alt=""> <a href="/calendar/">Calendar</a> <a href="https://example.com/x">x</a></p>',
+  ...extra,
+});
+const isDate = (v) => Object.prototype.toString.call(v) === "[object Date]";
+const subscribe = (post, ...emails) => emails.forEach((email) => post({ action: "subscribe", email }));
+const unsubLink = (mail) => {
+  const m = mail.htmlBody.match(/\/unsubscribe\/\?e=([^&]+)&amp;t=([^']+)'/);
+  return { email: decodeURIComponent(m[1]), token: m[2] };
+};
+
+test("emails a ticked notice to every subscriber once, plus one copy to the school", () => {
+  const app = load({ newsletter: { notices: [notice()] } });
+  subscribe(app.post, "a@example.com", "b@example.com", "c@example.com");
+  app.ctx.sendNewsletters();
+  const toSubs = app.mails.filter((m) => m.to !== "help@westwoodcs.org");
+  assert.deepEqual(toSubs.map((m) => m.to), ["a@example.com", "b@example.com", "c@example.com"]);
+  assert.equal(app.mails.filter((m) => m.to === "help@westwoodcs.org").length, 1);
+  const m = toSubs[0];
+  assert.equal(m.subject, "No school on December 27 · 12月27日停课");
+  assert.equal(m.replyTo, "help@westwoodcs.org");
+  // Site-relative pictures and links become full addresses; outside links are left alone.
+  assert.match(m.htmlBody, /src="https:\/\/jpliboston\.github\.io\/WestwoodChineseSchool\/assets\/img\/news\/flyer\.jpg"/);
+  assert.match(m.htmlBody, /href="https:\/\/jpliboston\.github\.io\/WestwoodChineseSchool\/calendar\/"/);
+  assert.match(m.htmlBody, /href="https:\/\/example\.com\/x"/);
+  assert.match(m.htmlBody, /\/unsubscribe\/\?e=a%40example\.com&amp;t=/);
+  const log = app.sheets["Newsletter sends"].rows;
+  assert.equal(log[1][3], 3);
+  assert.ok(isDate(log[1][4]), "marked finished");
+
+  // Nothing is sent twice.
+  const before = app.mails.length;
+  app.ctx.sendNewsletters();
+  assert.equal(app.mails.length, before);
+});
+
+test("unticked, old and future-dated notices are not sent", () => {
+  const app = load({ newsletter: { notices: [notice({ date: "2026-11-20" }), notice({ id: "/news/later/", date: "2027-01-05" })] } });
+  subscribe(app.post, "a@example.com");
+  app.ctx.sendNewsletters();
+  assert.equal(app.mails.length, 0);
+  // The future-dated one goes out on its date.
+  const later = load({ today: "2027-01-05", newsletter: { notices: [notice({ id: "/news/later/", date: "2027-01-05" })] } });
+  subscribe(later.post, "a@example.com");
+  later.ctx.sendNewsletters();
+  assert.equal(later.mails.filter((m) => m.to === "a@example.com").length, 1);
+});
+
+test("the unsubscribe link works, needs the right code, and signing up again undoes it", () => {
+  const app = load({ newsletter: { notices: [notice()] } });
+  subscribe(app.post, "a@example.com", "b@example.com");
+  app.ctx.sendNewsletters();
+  const link = unsubLink(app.mails.find((m) => m.to === "a@example.com"));
+  assert.equal(link.email, "a@example.com");
+
+  assert.equal(app.post({ action: "unsubscribe", email: "b@example.com", token: link.token }).ok, false);
+  assert.equal(app.post({ action: "unsubscribe", email: "a@example.com", token: "guess" }).ok, false);
+  assert.equal(app.post({ action: "unsubscribe", ...link }).ok, true);
+  assert.ok(isDate(app.sheets.Newsletter.rows[1][4]));
+  assert.equal(app.sheets.Newsletter.rows[0][4], "Unsubscribed");
+
+  // The next notice skips them.
+  app.ctx.sendNewsletters(); // (first notice already finished)
+  const next = load({ newsletter: { notices: [notice({ id: "/news/second/" })] } });
+  next.sheets.Newsletter = app.sheets.Newsletter;
+  next.ctx.PropertiesService.getScriptProperties().setProperty(
+    "NEWSLETTER_SECRET", app.ctx.PropertiesService.getScriptProperties().getProperty("NEWSLETTER_SECRET"));
+  next.ctx.sendNewsletters();
+  assert.deepEqual(next.mails.filter((m) => m.to !== "help@westwoodcs.org").map((m) => m.to), ["b@example.com"]);
+
+  // Signing up again puts them back on the list.
+  assert.equal(app.post({ action: "subscribe", email: "A@example.com" }).ok, true);
+  assert.equal(app.sheets.Newsletter.rows[1][4], "");
+  assert.equal(app.sheets.Newsletter.rows.length, 3, "no duplicate row");
+});
+
+test("stops at the daily email limit, keeping some back for registrations, and carries on later", () => {
+  const app = load({ newsletter: { notices: [notice()] }, quota: 24 });
+  const emails = Array.from({ length: 10 }, (_, i) => `p${i}@example.com`);
+  subscribe(app.post, ...emails);
+  app.ctx.sendNewsletters();
+  // 24 - 1 school copy = 23; stops when 20 are left, so 3 subscribers today.
+  const got = () => app.mails.filter((m) => m.to !== "help@westwoodcs.org").map((m) => m.to);
+  assert.deepEqual(got(), emails.slice(0, 3));
+  assert.equal(app.sheets["Newsletter sends"].rows[1][4], "", "not finished");
+
+  app.ctx.MailApp.setQuota(100); // the next day
+  app.ctx.sendNewsletters();
+  assert.deepEqual(got(), emails, "everyone exactly once, in order");
+  assert.equal(app.mails.filter((m) => m.to === "help@westwoodcs.org").length, 1);
+});
+
+test("setup creates the tabs and one 15-minute timer, and is safe to run twice", () => {
+  const app = load();
+  app.ctx.setup();
+  app.ctx.setup();
+  assert.deepEqual([...app.ctx.ScriptApp.triggers], ["sendNewsletters"]);
+  assert.ok(app.sheets["Newsletter sends"]);
+  assert.deepEqual([...app.sheets.Newsletter.rows[0]], ["Received", "Email", "Name", "Source", "Unsubscribed"]);
 });

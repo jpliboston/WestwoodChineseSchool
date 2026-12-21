@@ -29,6 +29,8 @@ Staff can post notices and change dates, classes and fees without touching code.
 3. Use the menu on the left:
    - **Notices**: add or edit a notice. Write the English title in plain words; the page
      address is made from it. Tick **Draft** to save without publishing.
+     Tick **Email this notice to newsletter subscribers** to send it by email too (see
+     [Emailing notices to subscribers](#emailing-notices-to-subscribers)).
    - **School calendar**: first and last day, no-school Sundays and events. The home page
      shows the next four dates automatically.
    - **Classes and fees**: class names, times, tuition, descriptions, the fee deadline and
@@ -67,8 +69,33 @@ If the confirmation email can't be sent (Google allows about 100 script emails a
 account), the registration is still saved. The family is told so on screen, and the row's
 **Status** in the sheet says **New (email not sent)**, so staff can email them by hand.
 
-The newsletter sign-up boxes on the home page and the Notices page send sign-ups to the
-**Newsletter** tab of the same sheet.
+## Emailing notices to subscribers
+
+The newsletter is the school's notices, sent by email. Families sign up with the box on the
+home page and the Notices page; their addresses go to the **Newsletter** tab of the
+registration sheet.
+
+**To send a notice:** write it in the editor as usual, tick **Email this notice to newsletter
+subscribers**, make sure **Draft** is not ticked, and save. Within about half an hour every
+subscriber gets it, with the English and Chinese title as the subject. The school address
+(help@westwoodcs.org) gets one copy first, as a record that it went out. Replies come to the
+school address.
+
+- Each notice is emailed **once**. Editing it afterwards changes the website only.
+- Only notices dated in the **last two weeks** are sent, so ticking the box on an old notice
+  does nothing. A notice dated in the future is sent on that date.
+- To see how it will look first, save it with **Draft** ticked, check the page on the site,
+  then untick **Draft**, tick the email box and save again.
+- Every email has an **Unsubscribe 退订** link. It opens `/unsubscribe/`, which asks the
+  person to confirm, then marks the date in the sheet's **Unsubscribed** column. Signing up
+  again clears it. To remove someone by hand, type the date in that column.
+- Progress for each notice is in the **Newsletter sends** tab.
+
+**How many:** Google lets a script send about 100 emails a day on a free Gmail account, or
+1,500 on Google Workspace; 20 a day are kept back for registration confirmations. With more
+subscribers than that, the rest get the notice the next day, automatically. For a list of
+several hundred families, consider moving the sheet to a Google Workspace account (free for
+eligible nonprofits through Google for Nonprofits).
 
 ## Volunteer and teacher sign-up
 

@@ -1,0 +1,22 @@
+---
+layout: page.njk
+title: Stop getting school notices
+titleZh: 退订学校通知
+permalink: /unsubscribe/
+description: Stop getting Westwood Chinese School notices by email.
+eleventyExcludeFromCollections: true
+---
+{#- Chinese text on this page was translated by Claude. Please ask a native speaker at the school to check it (see docs/chinese-to-review.md). #}
+<div class="prose unsub" data-endpoint="{{ site.registrationEndpoint }}">
+  <div class="unsub-ask" hidden>
+    <p>Stop sending school notices to <strong class="unsub-email"></strong>?</p>
+    <p lang="zh-Hans" class="zh-line">确定不再向此邮箱发送学校通知吗？</p>
+    <p><button type="button" class="btn btn-seal unsub-go">Unsubscribe <span class="zh" lang="zh-Hans">退订</span></button></p>
+  </div>
+  <p class="unsub-msg" role="status" hidden></p>
+  <div class="unsub-help">
+    <p>To stop getting school notices, use the “Unsubscribe” link at the bottom of any notice email, or email <a href="mailto:{{ site.email }}?subject=Unsubscribe">{{ site.email }}</a> and we’ll take you off the list.</p>
+    <p lang="zh-Hans" class="zh-line">如需退订，请点击任意通知邮件底部的“退订”链接，或发邮件至 {{ site.email }}，我们会将您从名单中移除。</p>
+  </div>
+</div>
+<script src="/assets/js/unsubscribe.js" defer></script>

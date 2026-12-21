@@ -16,7 +16,7 @@ date: 2026-11-25
 
 欢迎大家了解并报名参加我们的各项课程，特别是目前仍有较多名额的**中华文化班、AP 中文班和成人中文班**。也欢迎大家向身边的亲朋好友推荐我们的课程。
 
-**课程详情及报名咨询：** [westwoodcs.help@gmail.com](mailto:westwoodcs.help@gmail.com)
+**课程详情及报名咨询：** [help@westwoodcs.org](mailto:help@westwoodcs.org)
 
 ###  这个感恩节，诚邀您支持 WCS
 
@@ -46,7 +46,7 @@ Together, you make Westwood Chinese School a warm and meaningful community where
 
 We welcome you to explore and sign up for our programs, particularly our **Chinese Culture, AP Chinese, and Adult Chinese classes**, which currently have plenty of openings. We also encourage you to share these opportunities with your friends and neighbors.
 
-**For program details and registration inquiries:** [westwoodcs.help@gmail.com](mailto:westwoodcs.help@gmail.com)
+**For program details and registration inquiries:** [help@westwoodcs.org](mailto:help@westwoodcs.org)
 
 ###  This Thanksgiving, Consider Supporting WCS
 
