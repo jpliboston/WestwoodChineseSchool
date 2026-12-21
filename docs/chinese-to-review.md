@@ -18,6 +18,8 @@ source with a comment that says "translated by Claude".
 | For families: "志愿者和老师" line in the 中文摘要 box | `src/families.njk` |
 | "Questions 问答" helper: every Chinese question and answer (qZh, aZh, labelZh) | `src/_data/faq.js` |
 | "Questions 问答" helper: button, title, "没有找到答案" message | `src/_includes/ask.njk`, `src/assets/js/faq.js` |
+| Unsubscribe page: title, the question, the help text, "已退订" | `src/unsubscribe.njk`, `src/assets/js/unsubscribe.js` |
+| Notice emails: "退订" link in the footer | `apps-script/Code.gs` |
 
 Words worth a second look: 选填 / 必填 (optional / required), 兴趣课 (enrichment class),
 家长值班 (parent duty), 多子女优惠 (family discount), 减免 (discount), 助教 (teaching

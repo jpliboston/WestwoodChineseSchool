@@ -20,7 +20,7 @@ content:
     filename: "{year}-{month}-{day}-{primary}.md"
     exclude: [news.11tydata.js]
     view:
-      fields: [title, date, draft]
+      fields: [title, date, draft, emailSubscribers]
       primary: title
       sort: [date]
       default:
@@ -43,6 +43,11 @@ content:
           format: yyyy-MM-dd
       - name: draft
         label: Draft (not shown on the site)
+        type: boolean
+        default: false
+      - name: emailSubscribers
+        label: Email this notice to newsletter subscribers
+        description: "Sent automatically within about half an hour of saving, and only once. Only notices dated in the last two weeks are sent, and never drafts. To check how it looks, save it as a draft first and preview it on the site."
         type: boolean
         default: false
       - name: body
